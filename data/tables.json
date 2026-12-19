@@ -1,0 +1,294 @@
+{
+  "packRows": [
+    [
+      "alcohol",
+      "小瓶酒精 ×2",
+      "250 ml",
+      "酒精 175 + 水 75（70%）"
+    ],
+    [
+      "acid",
+      "酸 ×1",
+      "250 ml",
+      "有效酸 230–245（92–98%）"
+    ],
+    [
+      "alkali",
+      "鹼 ×1",
+      "250 ml",
+      "有效鹼 230–245（92–98%）"
+    ],
+    [
+      "lipid",
+      "脂合劑 ×1",
+      "150 ml",
+      "138–147（92–98%）"
+    ],
+    [
+      "sulfur",
+      "硫磺 ×1",
+      "250 ml",
+      "250（100%）"
+    ],
+    [
+      "catalyst",
+      "催化菌種 ×1",
+      "250 ml",
+      "230–245（92–98%）"
+    ],
+    [
+      "precursor",
+      "N-羥甲基鹼 ×2（管制）",
+      "250 ml",
+      "前體與穩定劑各 46–49%"
+    ],
+    [
+      "reducer",
+      "還原劑 ×1（管制）",
+      "250 ml",
+      "230–245（92–98%）"
+    ],
+    [
+      "saltpeter",
+      "硝石 ×1（管制）",
+      "150 ml",
+      "132–138（88–92%）"
+    ]
+  ],
+  "purifyRows": [
+    [
+      "cotton",
+      "植物質・碎屑・菇糊",
+      "韌棉粗濾",
+      "完全去除；萃取完成前濾會損失原料"
+    ],
+    [
+      "filter",
+      "物理污染・礦物質・木炭・脂合劑・微塑料",
+      "濾水器細濾",
+      "去除絕大部分，可再濾"
+    ],
+    [
+      "acid",
+      "蛋白質",
+      "酸或鹼 1:1",
+      "轉碎屑，可能殘留酸/鹼"
+    ],
+    [
+      "lipid",
+      "脂肪・油脂",
+      "脂合劑 8:1",
+      "轉碎屑，可能殘留脂合劑"
+    ],
+    [
+      "uv",
+      "微生物",
+      "紫外線燈 / 淨水片",
+      "紫外線轉等量水"
+    ],
+    [
+      "water-tablet",
+      "化學污染",
+      "氯（淨水片）",
+      "最低約總體積 0.7%"
+    ],
+    [
+      "tilapia",
+      "重金屬",
+      "陰溝羅非魚",
+      "濾材與氯都去不掉"
+    ],
+    [
+      "nut-fruit",
+      "澱粉・糖",
+      "炭化後細濾",
+      "澱粉粒度 5 直接穿濾材"
+    ]
+  ],
+  "tiers": [
+    [
+      "<30%<br>-95%",
+      30,
+      "#8a8f98"
+    ],
+    [
+      "30%<br>-75%",
+      15,
+      "#b3543f"
+    ],
+    [
+      "45%<br>-45%",
+      15,
+      "#c9862b"
+    ],
+    [
+      "60%<br>±0%",
+      20,
+      "#7a9e43"
+    ],
+    [
+      "80%<br>+40%",
+      10,
+      "#3a9e7a"
+    ],
+    [
+      "90%<br>+85%",
+      9,
+      "#1d9e75"
+    ],
+    [
+      "99%<br>+135%",
+      11,
+      "#0e7a5f"
+    ]
+  ],
+  "priceRows": [
+    [
+      "dream-dust",
+      "夢塵",
+      "2 ml/瓶",
+      "72",
+      "57",
+      "31"
+    ],
+    [
+      "nightmare-dust",
+      "夢魘塵",
+      "4 ml/瓶",
+      "169",
+      "133",
+      "72"
+    ],
+    [
+      "caffeine",
+      "咖啡因",
+      "5 ml/片",
+      "24",
+      "18",
+      "10"
+    ],
+    [
+      "fentanyl",
+      "芬太",
+      "0.5 ml/片",
+      "56",
+      "44",
+      "24"
+    ],
+    [
+      "oxy",
+      "奧克莫吸",
+      "4 ml/支",
+      "118",
+      "92",
+      "50"
+    ],
+    [
+      "cyanide",
+      "山奈德",
+      "0.6 ml/片",
+      "132",
+      "104",
+      "56"
+    ],
+    [
+      "contraceptive",
+      "避孕藥",
+      "0.1 ml/片",
+      "35",
+      "28",
+      "15"
+    ]
+  ],
+  "sourceRows": [
+    [
+      "1",
+      "Bilibili Wiki（主要來源）",
+      "化學配方・進階化學・化學品收益・治安部調查",
+      "https://wiki.biligame.com/probablystolen/%E9%A6%96%E9%A1%B5"
+    ],
+    [
+      "2",
+      "凪夜 YouTube + 巴哈文",
+      "羅非魚淨化+分裝稀釋（100% 純度）",
+      "https://youtu.be/ner6qKG-XZE?si=MCZFR1vcVbzYaCMR"
+    ],
+    [
+      "3",
+      "怪倫 YouTube",
+      "新手夢塵 99% 入門",
+      "https://youtu.be/fbyeohhHY84?si=8kJpMQvcUjzIxvA-"
+    ],
+    [
+      "4",
+      "鬼鬼 YouTube",
+      "全藥品製作指南",
+      "https://youtu.be/LZHrlefQHII?si=4iQi3QI8-PPpu7bP"
+    ],
+    [
+      "5",
+      "巴哈化學家手冊",
+      "核心長文（參數不一定準）",
+      "https://forum.gamer.com.tw/C.php?bsn=86364&snA=26"
+    ],
+    [
+      "6",
+      "Chemistry101",
+      "上限計算・犯罪推演・配方速查・陳列",
+      "https://probably-real-chemistry101.netlify.app/"
+    ],
+    [
+      "7",
+      "Steam Louis 作者頁",
+      "VCE 與 Ammo Printer（後者未確認安裝）",
+      "https://steamcommunity.com/profiles/76561198947857765/myworkshopfiles/?appid=4348910"
+    ],
+    [
+      "8",
+      "VCE GitHub",
+      "專案首頁（卡特爾擴展說明）",
+      "https://github.com/Wladyslavv/Vanilla_Chemistry_Expansion"
+    ],
+    [
+      "9",
+      "VCE MOD_GUIDE",
+      "模組完整指南",
+      "https://github.com/Wladyslavv/Vanilla_Chemistry_Expansion/blob/main/docs/MOD_GUIDE.md"
+    ],
+    [
+      "10",
+      "Steam Pen 作者頁",
+      "只裝 Pen's Pipette",
+      "https://steamcommunity.com/profiles/76561198996052106/myworkshopfiles/?appid=4348910"
+    ],
+    [
+      "11",
+      "巴哈化學家開局一些心得",
+      "卡特爾交貨・販售/地下交易・種植；重複項與現有資料一致，新資訊已併入對應卡",
+      "https://forum.gamer.com.tw/C.php?bsn=86364&snA=41"
+    ],
+    [
+      "12",
+      "化學手冊（原版遊戲內）",
+      "基礎手冊，化學家開局取得；數值為模糊指引。該頁另含非化學鑑定手冊，未收錄",
+      "https://wiki.biligame.com/probablystolen/%E5%8C%96%E5%AD%A6%E6%89%8B%E5%86%8C"
+    ],
+    [
+      "13",
+      "進階化學手冊（原版遊戲內）",
+      "進階手冊，傑克遜博士處購買；含木炭、硝石、火藥產線。該頁另含非化學鑑定手冊，未收錄",
+      "https://wiki.biligame.com/probablystolen/%E8%BF%9B%E9%98%B6%E5%8C%96%E5%AD%A6%E6%89%8B%E5%86%8C"
+    ],
+    [
+      "14",
+      "VCE 進階化學手冊（遊戲內截圖 28 頁）",
+      "模組配方逐頁核對依據：毒素/礦石/勾兌酒/啤酒/核廢料/快克因/失能劑/電解/抗生素/炸藥/人造肉/色譜儀；缺第 7 頁",
+      "https://github.com/Wladyslavv/Vanilla_Chemistry_Expansion/blob/main/docs/MOD_GUIDE.md"
+    ]
+  ],
+  "videoIds": {
+    "video-nagiya": "ner6qKG-XZE",
+    "video-guailun": "fbyeohhHY84",
+    "video-guigui": "LZHrlefQHII"
+  }
+}
