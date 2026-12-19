@@ -1,5 +1,6 @@
 import { renderCard } from "./render.js";
 import { initCalculator } from "./calc.js";
+import { initPlanner } from "./planner.js";
 
 const CAT_RANK = { 配方: 0, 製作方法: 1, 販售: 2, "機器・工具": 3, 其他: 4 };
 const ORIGINS = ["全部", "原版", "模組"];
@@ -153,8 +154,18 @@ function registerSW() {
 
 async function init() {
   initThemeSwitcher();
-  const calc = initCalculator();
+  const planner = initPlanner();
+  const calc = initCalculator({
+    onOpenPlanner: () => {
+      if (planner) planner.open();
+    },
+  });
   registerSW();
+
+  const planBtn = document.getElementById("planbtn");
+  if (planBtn && planner) {
+    planBtn.addEventListener("click", () => planner.open());
+  }
 
   const grid = document.getElementById("grid");
   const errorBox = document.getElementById("load-error");
@@ -349,12 +360,21 @@ async function init() {
     });
   }
 
-  // Card action delegation (pin & copy link)
+  // Card action delegation (pin, copy link, planner, calculator)
   grid.addEventListener("click", async (e) => {
     const btn = e.target.closest("button[data-action]");
     if (!btn) return;
     const action = btn.getAttribute("data-action");
     const id = btn.getAttribute("data-id");
+
+    if (action === "plan") {
+      if (planner && id) planner.open(id);
+      return;
+    }
+    if (action === "open-calc") {
+      if (calc) calc.open();
+      return;
+    }
     if (!id) return;
 
     if (action === "pin") {
@@ -394,9 +414,13 @@ async function init() {
     syncURL();
   });
 
-  // Keyboard shortcuts: / focuses search, Escape closes calc or clears search
+  // Keyboard shortcuts: / focuses search, Escape closes planner -> calc -> clears search
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
+      if (planner && planner.isOpen()) {
+        planner.close();
+        return;
+      }
       if (calc && calc.isOpen()) {
         calc.close();
         return;

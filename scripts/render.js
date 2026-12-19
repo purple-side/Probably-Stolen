@@ -1,4 +1,5 @@
 import { iconHTML } from "./icons.js";
+import { SUPPORTED_PLANNER_IDS } from "./planner.js";
 
 export function esc(s) {
   return String(s)
@@ -222,6 +223,11 @@ export function renderCard(c, tables, isPinned = false) {
   }
   h += `</div>${cardActionsHTML(c.id, isPinned, false)}</div>`;
   h += provHTML(c);
+  if (SUPPORTED_PLANNER_IDS.has(c.id)) {
+    h += `<div class="card-cta"><button type="button" class="ctabtn" data-action="plan" data-id="${esc(c.id)}">配料・除雜試算（輸入原料與雜質 → 產生步驟）</button></div>`;
+  } else if (c.id === "effective") {
+    h += `<div class="card-cta"><button type="button" class="ctabtn" data-action="open-calc">開啟右下角濃度換算機</button></div>`;
+  }
   if (c.flow) h += flowHTML(c.flow);
   if (c.temp) h += tempHTML(c.temp);
   if (c.ratio) h += ratioHTML(c.ratio);

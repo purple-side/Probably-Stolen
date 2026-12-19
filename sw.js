@@ -1,4 +1,4 @@
-const CACHE_NAME = "ps-chem-index-v3";
+const CACHE_NAME = "ps-chem-index-v4";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -6,6 +6,7 @@ const CORE_ASSETS = [
   "./styles/main.css",
   "./scripts/app.js",
   "./scripts/calc.js",
+  "./scripts/planner.js",
   "./scripts/icons.js",
   "./scripts/render.js",
   "./data/cards.json",

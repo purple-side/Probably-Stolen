@@ -101,6 +101,7 @@
         <span>收藏</span>
         <span class="n" id="fav-count">0</span>
       </button>
+      <button type="button" class="planbtn" id="planbtn" title="輸入原料與雜質，產生逐步製作與除雜攻略">配方試算</button>
       <button type="button" class="modebtn" id="modebtn" aria-pressed="false">精簡清單</button>
     </div>
     <div class="chiprow"><span class="axis">來源</span><nav class="chips" id="chips-origin" aria-label="來源篩選：原版或模組"></nav></div>
@@ -120,8 +121,12 @@
   <svg aria-hidden="true"><use href="#i-flask"/></svg>濃度換算
 </button>
 <section class="calc-panel" id="calc-panel" hidden aria-label="有效成分濃度換算機">
-  <div class="calc-head"><b>有效成分 ÷ 濃度</b>
+  <div class="calc-head"><b>濃度換算迷你計算機</b>
     <button type="button" class="calc-close" id="calc-close" aria-label="關閉換算機">✕</button></div>
+  <div class="calc-modes" id="calc-modes" aria-label="換算模式">
+    <button type="button" data-mode="forward" aria-pressed="true">求倒入量（正算）</button>
+    <button type="button" data-mode="reverse" aria-pressed="false">求有效量（反算）</button>
+  </div>
   <div class="calc-presets" id="calc-presets" aria-label="常用濃度">
     <button type="button" data-conc="70" aria-pressed="true">70% 酒精</button>
     <button type="button" data-conc="92" aria-pressed="false">92%</button>
@@ -129,12 +134,53 @@
     <button type="button" data-conc="98" aria-pressed="false">98%</button>
   </div>
   <div class="calc">
-    <div><label for="calc-need">需要有效成分（ml）</label><input id="calc-need" type="number" inputmode="decimal" value="50" min="0" step="any"></div>
+    <div><label for="calc-need" id="calc-need-label">需要有效成分（ml）</label><input id="calc-need" type="number" inputmode="decimal" value="50" min="0" step="any"></div>
     <div><label for="calc-conc">溶液濃度（%）</label><input id="calc-conc" type="number" inputmode="decimal" value="70" min="1" max="100" step="any"></div>
     <div class="calcresult" id="calc-out"></div>
   </div>
   <p class="calc-note">配比都用有效成分體積算；容器空間按實際倒入量預留。</p>
+  <button type="button" class="calc-link-planner" id="calc-open-planner">開啟配方・除雜試算 ↗</button>
 </section>
+
+<div class="planner-backdrop" id="planner-modal" hidden role="dialog" aria-modal="true" aria-labelledby="planner-title">
+  <div class="planner-dialog">
+    <header class="planner-head">
+      <div>
+        <h2 id="planner-title">配方・除雜逐步試算器</h2>
+        <p class="planner-sub">輸入原料有效量與掃描到的雜質，自動算出用量、溫度與完整除雜順序</p>
+      </div>
+      <button type="button" class="calc-close" id="planner-close" aria-label="關閉試算器">✕</button>
+    </header>
+    <div class="planner-toolbar">
+      <label class="pl-select-wrap">配方
+        <select id="planner-recipe"></select>
+      </label>
+      <div class="pl-toolbar-btns">
+        <button type="button" class="pl-btn" id="planner-sample">填入範例</button>
+        <button type="button" class="pl-btn" id="planner-reset">重設</button>
+      </div>
+    </div>
+    <div class="planner-body">
+      <section class="planner-inputs" aria-label="原料與雜質輸入">
+        <h3>原料素質</h3>
+        <div class="pl-grid" id="planner-recipe-fields"></div>
+        <h3>試劑濃度（用於計算除雜倒入量）</h3>
+        <div class="pl-grid">
+          <div class="pl-field"><label for="planner-acid-conc">酸／鹼濃度（%）</label><input id="planner-acid-conc" type="number" inputmode="decimal" min="1" max="100" step="any" value="95"></div>
+          <div class="pl-field"><label for="planner-lipid-conc">脂合劑濃度（%）</label><input id="planner-lipid-conc" type="number" inputmode="decimal" min="1" max="100" step="any" value="95"></div>
+        </div>
+        <h3>雜質含量（沒有就填 0）</h3>
+        <div class="pl-grid" id="planner-imp-fields"></div>
+      </section>
+      <section class="planner-output" aria-label="試算結果與步驟攻略">
+        <div class="pl-summary" id="planner-summary"></div>
+        <div class="pl-warnings" id="planner-warnings" hidden></div>
+        <h3>逐步攻略清單（可勾選進度）</h3>
+        <ol class="pl-steps" id="planner-steps"></ol>
+      </section>
+    </div>
+  </div>
+</div>
 
 <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
 
