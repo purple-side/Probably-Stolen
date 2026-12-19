@@ -54,27 +54,27 @@ function ratioHTML(r) {
 
 export function packTableHTML(rows) {
   return (
-    '<table class="mini"><tr><th></th><th>拆出物品</th><th>每瓶</th><th>初始有效成分</th></tr>' +
+    '<div class="table-wrap"><table class="mini"><tr><th></th><th>拆出物品</th><th>每瓶</th><th>初始有效成分</th></tr>' +
     rows
       .map(
         (r) =>
           `<tr><td class="iccell">${iconHTML(r[0])}</td><td><b>${esc(r[1])}</b></td><td class="num">${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`
       )
       .join("") +
-    "</table>"
+    "</table></div>"
   );
 }
 
 export function purifyTableHTML(rows) {
   return (
-    '<table class="mini"><tr><th></th><th>雜質</th><th>處理法</th><th>備註</th></tr>' +
+    '<div class="table-wrap"><table class="mini"><tr><th></th><th>雜質</th><th>處理法</th><th>備註</th></tr>' +
     rows
       .map(
         (r) =>
           `<tr><td class="iccell">${iconHTML(r[0])}</td><td><b>${esc(r[1])}</b></td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`
       )
       .join("") +
-    "</table>"
+    "</table></div>"
   );
 }
 
@@ -93,27 +93,27 @@ export function tierBarHTML(tiers) {
 
 export function priceTableHTML(rows) {
   return (
-    '<table class="mini"><tr><th></th><th>成品</th><th>成型量</th><th>實驗室 ≥99%</th><th>藥用 ≥90%</th><th>街頭 ≥60%</th></tr>' +
+    '<div class="table-wrap"><table class="mini"><tr><th></th><th>成品</th><th>成型量</th><th>實驗室 ≥99%</th><th>藥用 ≥90%</th><th>街頭 ≥60%</th></tr>' +
     rows
       .map(
         (r) =>
           `<tr><td class="iccell">${iconHTML(r[0])}</td><td><b>${esc(r[1])}</b></td><td class="num">${esc(r[2])}</td><td class="num"><b>${esc(r[3])}</b></td><td class="num">${esc(r[4])}</td><td class="num">${esc(r[5])}</td></tr>`
       )
       .join("") +
-    "</table>"
+    "</table></div>"
   );
 }
 
 export function sourceTableHTML(rows) {
   return (
-    '<table class="mini"><tr><th>#</th><th>來源</th><th>內容</th><th></th></tr>' +
+    '<div class="table-wrap"><table class="mini"><tr><th>#</th><th>來源</th><th>內容</th><th></th></tr>' +
     rows
       .map(
         (r) =>
           `<tr><td class="num">${esc(r[0])}</td><td><b>${esc(r[1])}</b></td><td>${esc(r[2])}</td><td><a href="${esc(r[3])}" target="_blank" rel="noopener">開啟</a></td></tr>`
       )
       .join("") +
-    "</table>"
+    "</table></div>"
   );
 }
 
@@ -176,11 +176,12 @@ function compactHTML(c, isPinned) {
     }
   }
   return (
-    `<div class="compact-row"><div class="cic">${iconHTML(c)}</div>` +
+    `<div class="compact-row" title="點擊展開或收合此卡詳情"><div class="cic">${iconHTML(c)}</div>` +
     `<span class="ctitle">${esc(c.title)}</span>` +
     `<span class="cfield ${c.origin === "模組" ? "origin-mod" : "origin-vanilla"}">${esc(c.origin)}</span>` +
     `<span class="cfield tagfield${c.cat === "製作方法" ? " cat-method" : ""}">${esc(c.cat)}</span>` +
     fields.join("") +
+    `<span class="cexpand" aria-hidden="true">▾</span>` +
     cardActionsHTML(c.id, isPinned, true) +
     "</div>"
   );

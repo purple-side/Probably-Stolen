@@ -179,8 +179,8 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc) {
 
   const steps = [];
   const warnings = [];
-  const pushStep = (tag, cls, title, body, warn = "") => {
-    steps.push({ tag, cls, title, body, warn });
+  const pushStep = (id, tag, cls, title, body, warn = "") => {
+    steps.push({ id, tag, cls, title, body, warn });
   };
 
   let productVol = 0;
@@ -190,6 +190,8 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc) {
   let coarseReasons = [];
   if (imp.plant > 0) coarseReasons.push(`原料植物質／碎屑 ${fmt(imp.plant)} ml`);
   let needsFineFilter = imp.physical > 0;
+  const reagentImpuritySources = [];
+  const isBioExtract = recipeId === "dream-dust" || recipeId === "nightmare-dust" || recipeId === "caffeine";
   let evapTempNote = "控制溶劑蒸發溫度，避免破壞成品。";
   let skipReactionPurify = false;
   let extraHardImpurityVol = 0; // Unremovable impurity volume affecting max purity
@@ -214,6 +216,7 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc) {
       : "蒸發建議 45–55°C（萃取液 >60°C 分解）";
 
     pushStep(
+      "prep",
       "配料",
       "prep",
       `準備原料並按 ${fmt(alcConc)}% 濃度倒入酒精`,
@@ -221,6 +224,7 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc) {
       paste > 25 ? "提示：若容器不足，可採分批投料法——先裝 100 ml 有效酒精，每次加 25 ml 菇糊、轉化完再加下一批。" : ""
     );
     pushStep(
+      "react",
       "反應",
       "react",
       "恆溫萃取至菇糊耗盡",
@@ -244,12 +248,14 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc) {
     evapTempNote = "咖啡因不怕熱，可加熱 >100°C 快速蒸乾溶劑。";
 
     pushStep(
+      "prep",
       "配料",
       "prep",
       `準備咖啡豆糊並倒入 ${fmt(alcConc)}% 酒精`,
       `有效咖啡豆糊 <b>${fmt(paste)} ml</b> + 需要有效酒精 <b>${fmt(alcNeed)} ml</b>（豆糊 : 酒精 = 1:0.75）。<br>實際倒入 <b>${fmt(alcPour)} ml</b> 的 ${fmt(alcConc)}% 酒精溶液（附帶水 <b>${fmt(alcWater)} ml</b>）。`
     );
     pushStep(
+      "react",
       "反應",
       "react",
       "55°C 萃取，豆糊耗盡即停熱",
@@ -271,15 +277,18 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc) {
     warnings.push("⚠ 芬太中毒紅線：純度 ≥75% 中毒、100% 致死；60%（街頭級）為不中毒最高收入檔。");
 
     if (stab > 0) {
+      reagentImpuritySources.push(`酸／鹼（${fmt(acidConc)}%）`);
       const estAcidEff = stab * 0.1;
       const estAcidPour = estAcidEff / (acidConc / 100);
       pushStep(
+        "stabilizer",
         "除雜",
         "purify",
         "常溫去除穩定劑（酸／鹼少量分次）",
         `目前穩定劑 <b>${fmt(stab)} ml</b>。維持容器內酸或鹼有效量 <b>1–2 ml</b>（省試劑法：每秒去 1 ml 穩定劑只耗 0.1 ml，全程約需有效酸/鹼 <b>${fmt(estAcidEff)} ml</b> ≈ 倒入 <b>${fmt(estAcidPour)} ml</b> 的 ${fmt(acidConc)}% 溶液）。`
       );
       pushStep(
+        "stabilizer-filter",
         "粗濾",
         "filter",
         "韌棉粗濾穩定劑轉化的碎屑",
@@ -288,12 +297,14 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc) {
     }
 
     pushStep(
+      "prep",
       "配料",
       "prep",
       `加入 ${fmt(redConc)}% 還原劑`,
       `有效前體（N-羥甲基鹼）<b>${fmt(prec)} ml</b> + 需要有效還原劑 <b>${fmt(redNeed)} ml</b>（1:0.75）。<br>實際倒入 <b>${fmt(redPour)} ml</b> 的 ${fmt(redConc)}% 還原劑（附帶雜液 <b>${fmt(redOther)} ml</b>）。`
     );
     pushStep(
+      "react",
       "反應",
       "react",
       "110–<130°C 高溫合成芬太",
@@ -303,6 +314,7 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc) {
     needsCoarseFilter = true;
     coarseReasons.push("反應後生成的碎屑");
     needsFineFilter = true;
+    reagentImpuritySources.push(`還原劑（${fmt(redConc)}%）`);
   } else if (recipeId === "oxy") {
     const ext = posNum(fieldVals.main);
     const redConc = clampPct(fieldVals.redConc, 95);
@@ -317,10 +329,13 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc) {
     solventToEvap += lipPour + (redPour - redNeed);
     coarseReasons.push(`反應生成碎屑 ${fmt(genDebris)} ml`);
     needsCoarseFilter = true;
+    needsFineFilter = true;
+    reagentImpuritySources.push(`還原劑（${fmt(redConc)}%）`, `脂合劑（${fmt(lipConc)}%）`);
     evapTempNote = "控溫 ≤55°C（超過 55°C 脂合劑揮發，蒸發時一併除去脂合劑與殘留溶劑）。";
 
     if (imp.solvent > 0) {
       pushStep(
+        "pre-evap",
         "蒸發",
         "evap",
         "反應前先蒸乾水與酒精",
@@ -330,6 +345,7 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc) {
     }
 
     pushStep(
+      "prep",
       "配料",
       "prep",
       "加入還原劑與催化用脂合劑",
@@ -339,6 +355,7 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc) {
       "重要：還原劑是最難清掉的殘留物，一開始寧可略少勿過量！"
     );
     pushStep(
+      "react",
       "反應",
       "react",
       "45–55°C 反應合成奧克莫吸",
@@ -353,6 +370,7 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc) {
     evapTempNote = "將水、酒精與脂合劑蒸至 ≤0.1 ml，避免微量溶劑稀釋純度。";
 
     pushStep(
+      "prep",
       "配料",
       "prep",
       isCyanide ? "溶解現成山奈德片" : "溶解並合併多片避孕藥",
@@ -382,6 +400,7 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc) {
     else if (s / 2 < n / 15 || s / 2 < c / 3) limitName = "硫磺不足（限制產量）";
 
     pushStep(
+      "prep",
       "配料",
       "prep",
       "依 15:3:2 配比合成火藥（溫度不限）",
@@ -400,8 +419,11 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc) {
     solventToEvap += lipPour;
     containerMin += lipPour;
     needsCoarseFilter = true;
+    needsFineFilter = true;
+    reagentImpuritySources.push(`去脂肪脂合劑（${fmt(lipidConc)}%）`);
     coarseReasons.push(`脂肪沉澱碎屑 ${fmt(imp.fat)} ml`);
     pushStep(
+      "imp-fat",
       "除雜",
       "purify",
       "去脂肪：加入脂合劑（8:1）",
@@ -416,8 +438,11 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc) {
     solventToEvap += (acidPour - acidNeed);
     containerMin += acidPour;
     needsCoarseFilter = true;
+    needsFineFilter = true;
+    reagentImpuritySources.push(`去蛋白／中和酸鹼（${fmt(acidConc)}%）`);
     coarseReasons.push(`蛋白質沉澱碎屑 ${fmt(imp.protein)} ml`);
     pushStep(
+      "imp-protein",
       "除雜",
       "purify",
       "去蛋白質：酸或鹼 1:1 沉澱",
@@ -430,6 +455,7 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc) {
 
   if (needsCoarseFilter && !skipReactionPurify) {
     pushStep(
+      "coarse",
       "粗濾",
       "filter",
       "韌棉粗濾移除大顆粒雜質",
@@ -442,6 +468,7 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc) {
 
   if (imp.protein > 0) {
     pushStep(
+      "neutralize",
       "除雜",
       "purify",
       "掃描並中和余酸／余鹼",
@@ -453,6 +480,7 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc) {
     if (r.heatTolerant) {
       needsFineFilter = true;
       pushStep(
+        "imp-starch",
         "除雜",
         "purify",
         "乾燥後炭化去除澱粉／糖（≥130°C）",
@@ -465,6 +493,7 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc) {
         `⚠ 澱粉／糖 ${fmt(imp.starch)} ml 難以移除：此成品怕高溫不能 ≥130°C 炭化，而澱粉粒度 5 會直接穿過濾材，會拉低最高純度上限。`
       );
       pushStep(
+        "imp-starch",
         "警告",
         "warn",
         `澱粉／糖 ${fmt(imp.starch)} ml（無法炭化除雜）`,
@@ -474,22 +503,35 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc) {
   }
 
   if (needsFineFilter) {
+    const fineTargets = [];
+    if (imp.physical > 0) {
+      fineTargets.push(`原料物理污染／礦物質／微塑料 <b>${fmt(imp.physical)} ml</b>`);
+    }
+    if (reagentImpuritySources.length) {
+      fineTargets.push(`試劑自身帶入的物理污染（${reagentImpuritySources.join("、")}）`);
+    }
+    if (imp.starch > 0 && r.heatTolerant) {
+      fineTargets.push("炭化生成的木炭");
+    }
     pushStep(
+      "fine",
       "細濾",
       "filter",
-      "濾水器細濾移除細小顆粒",
-      `處理：${imp.physical > 0 ? `物理污染／礦物質／微塑料 <b>${fmt(imp.physical)} ml</b>` : "反應殘留物理污染・礦物質"}・木炭・微塑料。`,
-      "一次倒液約殘留原量 0.16%，衝擊 99% 實驗室級建議再細濾一次。"
+      "濾水器細濾移除細小顆粒（含試劑雜質）",
+      `處理：${fineTargets.length ? fineTargets.join("；") : "反應殘留物理污染・礦物質・微塑料"}。`,
+      "拆包酸／鹼／脂合劑／還原劑僅 92–98% 純度，加完所有試劑與中和後務必細濾；一次倒液約殘留原量 0.16%，衝擊 99% 建議再細濾一次。"
     );
   }
 
   if (imp.microbe > 0) {
     solventToEvap += imp.microbe;
     pushStep(
+      "imp-microbe",
       "除雜",
       "purify",
       "去除微生物：紫外線燈或淨水片",
-      `微生物 <b>${fmt(imp.microbe)} ml</b>（粒度 50，會穿過濾材）。使用<b>紫外線燈</b>會將其轉為等量水 <b>${fmt(imp.microbe)} ml</b>（已加計至後續蒸發量），或搭配淨水片處理。`
+      `微生物 <b>${fmt(imp.microbe)} ml</b>（粒度 50，會穿過濾材）。使用<b>紫外線燈</b>會將其轉為等量水 <b>${fmt(imp.microbe)} ml</b>（已加計至後續蒸發量），或搭配淨水片處理。`,
+      "務必在蒸發前照完紫外線，否則蒸乾後才照會重新產生水，必須二次蒸發。"
     );
   }
 
@@ -497,6 +539,7 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc) {
     const needsWaterForCl = solventToEvap < 1;
     if (needsWaterForCl) solventToEvap += 1;
     pushStep(
+      "imp-chem",
       "除雜",
       "purify",
       "去除化學污染：淨水片（氯）",
@@ -514,6 +557,7 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc) {
       `⚠ 偵測到重金屬 ${fmt(imp.heavyMetal)} ml（若不清掉，成品重金屬占比約 ${fmt(hmPct)}%）。濾材與氯都無法去除重金屬！`
     );
     pushStep(
+      "imp-heavy",
       "深度淨化",
       "deep",
       "重金屬清除：陰溝羅非魚淨化法",
@@ -525,11 +569,16 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc) {
 
   // ---------- Phase 3: Evaporation & Forming ----------
   if (solventToEvap > 0.1 || recipeId !== "gunpowder") {
+    const uvPreEvapHint =
+      isBioExtract && imp.microbe === 0
+        ? "<br>※ 蒸發前請先掃描確認有無微生物；若有，務必先照<b>紫外線燈</b>再蒸發（轉等量水，蒸乾後才照須重複蒸發）。"
+        : "";
     pushStep(
+      "evap",
       "蒸發",
       "evap",
       "蒸發器蒸乾溶劑至 ≤0.1 ml",
-      `預估需蒸發的水／酒精／脂合劑總量約 <b>${fmt(solventToEvap)} ml</b>（剩餘溶劑目標 <b>≤0.1 ml</b>）。<br>${evapTempNote}`,
+      `預估需蒸發的水／酒精／脂合劑總量約 <b>${fmt(solventToEvap)} ml</b>（剩餘溶劑目標 <b>≤0.1 ml</b>）。<br>${evapTempNote}${uvPreEvapHint}`,
       "裝上溶劑回收模組可大幅回收蒸出的酒精，省原料又省錢。"
     );
   }
@@ -543,8 +592,15 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc) {
     maxPurityNoDeep = (productVol / totalSolid) * 100;
   }
 
+  const onlyHeavyMetalLimit =
+    imp.heavyMetal > 0 &&
+    extraHardImpurityVol === imp.heavyMetal &&
+    rawRemainingAfterEvap === 0;
+  const afterDeepNote = onlyHeavyMetalLimit ? "（羅非魚後可 ≥99%）" : "（未清難除雜質）";
+
   let purityLabel = "≥99% 實驗室級";
   let estPrice = r.prices ? packCount * r.prices.lab : null;
+  let estPriceLabel = "估計總價";
   if (recipeId === "gunpowder") {
     if (totalSolid > 0 && maxPurityNoDeep < 45) {
       purityLabel = `${fmt(maxPurityNoDeep)}%（低於 45% 不可成型！）`;
@@ -552,21 +608,35 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc) {
     } else {
       purityLabel = `占比 ${fmt(maxPurityNoDeep)}%（可壓制）`;
     }
-  } else if (maxPurityNoDeep < 99) {
-    if (maxPurityNoDeep >= 90) {
-      purityLabel = `約 ${fmt(maxPurityNoDeep)}% 藥用級（未清難除雜質）`;
-      estPrice = r.prices ? packCount * r.prices.med : null;
-    } else if (maxPurityNoDeep >= 60) {
-      purityLabel = `約 ${fmt(maxPurityNoDeep)}% 街頭級（未清難除雜質）`;
+  } else if (recipeId === "fentanyl") {
+    if (maxPurityNoDeep >= 75) {
+      purityLabel = `建議控 60% 街頭級（理論 ${fmt(maxPurityNoDeep)}%⚠中毒）`;
       estPrice = r.prices ? packCount * r.prices.street : null;
+      estPriceLabel = "安全檔總價（60% 街頭級）";
+    } else if (maxPurityNoDeep >= 60) {
+      purityLabel = `約 ${fmt(maxPurityNoDeep)}% 街頭級（安全上限）`;
+      estPrice = r.prices ? packCount * r.prices.street : null;
+      estPriceLabel = "安全檔總價（街頭級）";
     } else {
       purityLabel = `約 ${fmt(maxPurityNoDeep)}%（低於街頭標準）`;
+      estPrice = null;
+    }
+  } else if (maxPurityNoDeep < 99) {
+    if (maxPurityNoDeep >= 90) {
+      purityLabel = `約 ${fmt(maxPurityNoDeep)}% 藥用級${afterDeepNote}`;
+      estPrice = r.prices ? packCount * r.prices.med : null;
+    } else if (maxPurityNoDeep >= 60) {
+      purityLabel = `約 ${fmt(maxPurityNoDeep)}% 街頭級${afterDeepNote}`;
+      estPrice = r.prices ? packCount * r.prices.street : null;
+    } else {
+      purityLabel = `約 ${fmt(maxPurityNoDeep)}%（低於街頭標準${onlyHeavyMetalLimit ? "，羅非魚後可 ≥99%" : ""}）`;
       estPrice = null;
     }
   }
 
   if (recipeId === "gunpowder") {
     pushStep(
+      "form",
       "成型",
       "form",
       `壓制成型：每罐 ${r.packSize} ml`,
@@ -576,13 +646,14 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc) {
     );
   } else {
     pushStep(
+      "form",
       "成型",
       "form",
       `成型：每${r.unit} ${r.packSize} ml`,
       `預估成品量 <b>${fmt(productVol)} ml</b> → 約 <b>${packCount} ${r.unit}</b>` +
       (leftover > 0.01 ? `（餘液 <b>${fmt(leftover)} ml</b>）` : "") +
       (r.prices
-        ? `。<br>參考總價：實驗室級 <b>${packCount * r.prices.lab}</b> / 藥用級 <b>${packCount * r.prices.med}</b> / 街頭級 <b>${packCount * r.prices.street}</b>。`
+        ? `。<br>參考總價：實驗室級 <b>${packCount * r.prices.lab}</b> / 藥用級 <b>${packCount * r.prices.med}</b> / 街頭級 <b>${packCount * r.prices.street}</b>${recipeId === "fentanyl" ? "（芬太建議控 60% 街頭級避中毒）" : ""}。`
         : "")
     );
   }
@@ -601,6 +672,7 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc) {
     maxPurityNoDeep,
     purityLabel,
     estPrice,
+    estPriceLabel,
     warnings,
     steps,
   };
@@ -635,6 +707,7 @@ export function initPlanner() {
   ).join("");
 
   let currentId = "dream-dust";
+  let lastTriggerEl = null;
   const checkedSteps = new Set();
 
   function renderRecipeFields(values = null) {
@@ -690,7 +763,7 @@ export function initPlanner() {
       ["預估最高純度", res.purityLabel],
     ];
     if (res.estPrice != null) {
-      kpis.push(["估計總價", String(res.estPrice)]);
+      kpis.push([res.estPriceLabel || "估計總價", String(res.estPrice)]);
     }
 
     summaryEl.innerHTML = kpis
@@ -710,7 +783,7 @@ export function initPlanner() {
 
     stepsEl.innerHTML = res.steps
       .map((st, i) => {
-        const key = `${currentId}:${i}:${st.title}`;
+        const key = `${currentId}:${st.id}`;
         const done = checkedSteps.has(key);
         return (
           `<li class="pl-step${done ? " is-done" : ""}">` +
@@ -732,29 +805,62 @@ export function initPlanner() {
   }
 
   function open(recipeId) {
-    if (recipeId && RECIPES[recipeId]) {
+    lastTriggerEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (recipeId && RECIPES[recipeId] && recipeId !== currentId) {
       currentId = recipeId;
       selectEl.value = currentId;
       checkedSteps.clear();
       renderRecipeFields();
+      setImpurities({});
     }
     modal.hidden = false;
     document.body.classList.add("modal-open");
     update();
     const firstInput = recipeFieldsEl.querySelector("input");
-    if (firstInput) firstInput.focus();
+    if (firstInput) {
+      firstInput.focus();
+      firstInput.select();
+    }
   }
 
   function close() {
     modal.hidden = true;
     document.body.classList.remove("modal-open");
+    if (lastTriggerEl && lastTriggerEl.isConnected) {
+      lastTriggerEl.focus();
+    }
+    lastTriggerEl = null;
   }
 
   selectEl.addEventListener("change", () => {
     currentId = selectEl.value;
     checkedSteps.clear();
     renderRecipeFields();
+    setImpurities({});
     update();
+  });
+
+  modal.addEventListener("focusin", (e) => {
+    if (e.target.matches('input[type="number"]')) {
+      e.target.select();
+    }
+  });
+
+  modal.addEventListener("keydown", (e) => {
+    if (e.key !== "Tab" || modal.hidden) return;
+    const focusables = Array.from(
+      modal.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')
+    ).filter((el) => el.offsetParent !== null);
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
   });
 
   modal.addEventListener("input", (e) => {

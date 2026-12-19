@@ -71,7 +71,10 @@ export function initCalculator({ onOpenPlanner } = {}) {
   function setOpen(open) {
     panel.hidden = !open;
     fab.setAttribute("aria-expanded", open ? "true" : "false");
-    if (open) cn.focus();
+    if (open) {
+      cn.focus();
+      cn.select();
+    }
   }
 
   if (modeWrap) {
@@ -92,6 +95,8 @@ export function initCalculator({ onOpenPlanner } = {}) {
 
   cn.addEventListener("input", runCalc);
   cc.addEventListener("input", runCalc);
+  cn.addEventListener("focus", () => cn.select());
+  cc.addEventListener("focus", () => cc.select());
   syncModeUI();
   runCalc();
 
@@ -106,6 +111,12 @@ export function initCalculator({ onOpenPlanner } = {}) {
   }
 
   fab.addEventListener("click", () => setOpen(panel.hidden));
+  document.addEventListener("click", (e) => {
+    if (panel.hidden) return;
+    if (panel.contains(e.target) || fab.contains(e.target)) return;
+    if (e.target.closest('button[data-action="open-calc"]')) return;
+    setOpen(false);
+  });
   if (closeBtn) {
     closeBtn.addEventListener("click", () => {
       setOpen(false);

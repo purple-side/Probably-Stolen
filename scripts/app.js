@@ -102,6 +102,10 @@ async function copyText(text) {
   return ok;
 }
 
+function stripTags(html) {
+  return html ? String(html).replace(/<[^>]+>/g, " ") : "";
+}
+
 function haystack(c) {
   return (
     c.title +
@@ -118,7 +122,11 @@ function haystack(c) {
     " " +
     (c.stats || []).map((s) => `${s[0]} ${s[1]}`).join(" ") +
     " " +
-    (c.warn || "")
+    (c.warn || "") +
+    " " +
+    stripTags(c.note) +
+    " " +
+    stripTags(c.details)
   ).toLowerCase();
 }
 
@@ -173,6 +181,7 @@ async function init() {
   const countEl = document.getElementById("count");
   const emptyEl = document.getElementById("empty");
   const resetBtn = document.getElementById("resetbtn");
+  const clearFiltersBtn = document.getElementById("clearfilters");
   const originEl = document.getElementById("chips-origin");
   const catEl = document.getElementById("chips-cat");
   const favBtn = document.getElementById("favbtn");
@@ -207,23 +216,6 @@ async function init() {
   const cardEls = Array.from(grid.children);
   const cardIndexById = new Map(cards.map((c, i) => [c.id, i]));
 
-  // Graceful PNG fallback handler (if PNGs are ever added to assets/icons/)
-  grid.addEventListener(
-    "error",
-    (e) => {
-      const img = e.target;
-      if (img && img.tagName === "IMG" && img.dataset.fallbackSvg) {
-        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-        svg.setAttribute("aria-hidden", "true");
-        const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
-        use.setAttribute("href", `#${img.dataset.fallbackSvg}`);
-        svg.appendChild(use);
-        img.replaceWith(svg);
-      }
-    },
-    true
-  );
-
   originEl.innerHTML = ORIGINS.map((v) => chipHTML("origin", v)).join("");
   catEl.innerHTML = CATS.map((v) => chipHTML("cat", v)).join("");
 
@@ -240,6 +232,9 @@ async function init() {
   function applyCompactMode(on) {
     compactMode = on;
     grid.classList.toggle("compact", on);
+    if (!on) {
+      cardEls.forEach((el) => el.classList.remove("is-expanded"));
+    }
     modeBtn.setAttribute("aria-pressed", on ? "true" : "false");
     modeBtn.textContent = on ? "圖文模式" : "精簡清單";
   }
@@ -306,6 +301,10 @@ async function init() {
 
     countEl.textContent = `${shown} / ${cards.length} 張`;
     emptyEl.style.display = shown ? "none" : "block";
+    if (clearFiltersBtn) {
+      const hasActive = Boolean(q || favOnly || activeOrigin !== "全部" || activeCat !== "全部");
+      clearFiltersBtn.hidden = !hasActive;
+    }
     refreshChips();
     updateFavButton();
     if (updateHistory) syncURL();
@@ -360,10 +359,19 @@ async function init() {
     });
   }
 
-  // Card action delegation (pin, copy link, planner, calculator)
+  // Card action delegation (pin, copy link, planner, calculator, compact row expand)
   grid.addEventListener("click", async (e) => {
     const btn = e.target.closest("button[data-action]");
-    if (!btn) return;
+    if (!btn) {
+      if (compactMode) {
+        const row = e.target.closest(".compact-row");
+        if (row && !e.target.closest("button, a")) {
+          const card = row.closest(".card");
+          if (card) card.classList.toggle("is-expanded");
+        }
+      }
+      return;
+    }
     const action = btn.getAttribute("data-action");
     const id = btn.getAttribute("data-id");
 
@@ -397,6 +405,12 @@ async function init() {
   qInput.addEventListener("input", () => applyFilter(true));
   if (resetBtn) {
     resetBtn.addEventListener("click", () => {
+      resetFilters(true);
+      qInput.focus();
+    });
+  }
+  if (clearFiltersBtn) {
+    clearFiltersBtn.addEventListener("click", () => {
       resetFilters(true);
       qInput.focus();
     });

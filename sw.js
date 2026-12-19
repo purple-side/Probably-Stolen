@@ -1,4 +1,4 @@
-const CACHE_NAME = "ps-chem-index-v4";
+const CACHE_NAME = "ps-chem-index-v5";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -48,6 +48,12 @@ self.addEventListener("fetch", (event) => {
         }
         return res;
       })
-      .catch(() => caches.match(event.request).then((hit) => hit || caches.match("./index.html")))
+      .catch(() =>
+        caches.match(event.request).then((hit) => {
+          if (hit) return hit;
+          if (event.request.mode === "navigate") return caches.match("./index.html");
+          return Response.error();
+        })
+      )
   );
 });
