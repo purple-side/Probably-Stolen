@@ -1,20 +1,22 @@
 # Current Work
 
 Last Updated: 2026-12-20
-Project Status: active（v6 試算器目標純度與自動過濾判斷已推送至 `origin/main`）
+Project Status: active（本機含 v6 試算器目標純度＋卡片流程圖 Grid 折疊改版，尚未推送至 `origin/main`）
 
 ## Current Objective
 
-已將 v5（Bug 修正、UI/UX 優化、13 張配方除雜補強）與 v6（試算器 3 位小數精度＋目標純度級別自動過濾判斷）推送至 GitHub Pages，後續依遊戲內實測回饋迭代。
+完成卡片文字簡繁修正、配方底部欄位統一、流程圖 Grid 佈局與「標準除雜」折疊優化（已靜態驗證），待使用者確認並推送至 GitHub Pages。
 
 ## Current State
 
-- **GitHub `origin/main`**：已推送至 v6（SW `ps-chem-index-v6`），工作目錄乾淨。
-- **已完成並推送**：
-  - Bug 修正與 UI/UX 優化：芬太片安全檔位 KPI、步驟勾選穩定 ID、切換配方同步重置雜質、SW 離線回退修正、表格 `.table-wrap` 水平捲動、手機吸頂列橫向滑動 chips 與保留筆數顯示、一鍵「清除篩選」、精簡清單單卡點擊展開、搜尋納入 `note`/`details`、計算機點外部關閉與輸入自動全選、試算器桌面雙欄獨立捲動／焦點還原／Tab 循環、避開右下角 FAB 遮擋。
-  - 配方與除雜補強（`data/cards.json` 13 張卡 + `scripts/planner.js`）：修正夢塵／夢魘塵／咖啡因「去蛋白／去脂 → 粗濾 → 中和 → 蒸發前紫外線去微生物 → 最後細濾清試劑物理污染」順序；奧克莫吸補上反應後必做細濾與蒸發前 UV／氯；芬太／山奈德／避孕藥／火藥與 VCE 夢魔菌毒素／TNT／核廢料／快克因補上試劑雜質與細濾／UV 提醒。
-  - v6 試算器升級：`fmt()` 支援小數點後 3 位（`0.006` 不再進位成 `0.01`）；新增「目標級別（99%／90%／80%／60%）」選單，依雜質容錯上限自動略過不影響達標的除雜與計算最低細濾次數（0／1／2 次），並以「✓ 自動省去」清單透明呈現。
-- **知識庫**：`AGENTS.md`、`ARCHITECTURE.md`、`CURRENT_WORK.md`、`IMPLEMENTATION.md` 與 `docs/` 皆已同步提交。
+- **GitHub `origin/main`**：最新已推送 commit 為 `6b27286 試算器連動更新`（v5）。
+- **本機未推送變更（v6，SW `ps-chem-index-v6`，已靜態驗證）**：
+  - 本機 commit `3ebf4cc`（前次 `git push` 背景任務被取消）：`planner.js` 3 位小數精度（`0.006` 不進位）＋「目標級別（99%／90%／80%／60%）」自動容錯預算與最低必要過濾次數判斷（0／1／2 次細濾＋「✓ 自動省去」清單）。
+  - 本機工作區未提交變更：
+    - 全面修正簡體「余」→ 繁體「餘」（`data/cards.json`、`scripts/planner.js`，保留搜尋用 `aliases`）。
+    - 統一配方卡底部 `stats` 欄位結構為 3 格（`產率`／`售價`／`買家與限制`）。
+    - 重構 `.flow` 為固定欄數 CSS Grid（`data-cols="5|4|3|2"`），改用 `.step::after` 繪製箭頭並自動隱藏每行行尾箭頭，加 `word-break: keep-all` 與精簡節點標籤消除孤字換行與孤立尾行。
+    - 7 張原版藥品配方後段除雜收合為可點擊展開的「標準除雜」子流程節點（`flow-sub`，搜尋 `haystack` 同步索引子步驟），顯著縮減卡片預設高度。
 
 ## Completed / Verified
 

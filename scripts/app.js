@@ -118,7 +118,14 @@ function haystack(c) {
     " " +
     (c.badges || []).map((b) => b[0]).join(" ") +
     " " +
-    (c.flow || []).map((s) => `${s.t} ${s.s || ""}`).join(" ") +
+    (c.flow || [])
+      .map((s) => {
+        const subTxt = Array.isArray(s.sub)
+          ? " " + s.sub.map((x) => `${x.t} ${x.s || ""}`).join(" ")
+          : "";
+        return `${s.t} ${s.s || ""}${subTxt}`;
+      })
+      .join(" ") +
     " " +
     (c.stats || []).map((s) => `${s[0]} ${s[1]}`).join(" ") +
     " " +
@@ -375,6 +382,17 @@ async function init() {
     const action = btn.getAttribute("data-action");
     const id = btn.getAttribute("data-id");
 
+    if (action === "toggle-sub") {
+      const subId = btn.getAttribute("data-sub-id");
+      const panel = subId ? document.getElementById(subId) : null;
+      if (panel) {
+        const nextOpen = panel.hidden;
+        panel.hidden = !nextOpen;
+        btn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+        btn.classList.toggle("is-open", nextOpen);
+      }
+      return;
+    }
     if (action === "plan") {
       if (planner && id) planner.open(id);
       return;

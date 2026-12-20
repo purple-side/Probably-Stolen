@@ -307,7 +307,7 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
         "粗濾",
         "filter",
         "韌棉粗濾穩定劑轉化的碎屑",
-        "穩定劑完全轉為碎屑後粗濾移除，再以等有效量鹼／酸中和任何殘留余酸／余鹼（中和不產生新雜質）。"
+        "穩定劑完全轉為碎屑後粗濾移除，再以等有效量鹼／酸中和任何殘留餘酸／餘鹼（中和不產生新雜質）。"
       );
     }
 
@@ -575,8 +575,8 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
       "neutralize",
       "除雜",
       "purify",
-      "掃描並中和余酸／余鹼",
-      "若掃描發現殘留余酸或余鹼，以<b>等有效量</b>的鹼／酸中和（中和不生成新雜質）。"
+      "掃描並中和餘酸／餘鹼",
+      "若掃描發現殘留餘酸或餘鹼，以<b>等有效量</b>的鹼／酸中和（中和不生成新雜質）。"
     );
   }
 

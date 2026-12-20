@@ -9,21 +9,56 @@ export function esc(s) {
     .replace(/"/g, "&quot;");
 }
 
-function flowHTML(flow) {
-  return (
-    '<div class="flow">' +
-    flow
-      .map((st, idx) => {
-        const ic = iconHTML(st);
-        const arrow = idx ? '<span class="arrow" aria-hidden="true">→</span>' : "";
-        const inner = ic
-          ? `<div class="step"><div class="ic">${ic}</div><div class="t">${esc(st.t)}</div>`
-          : `<div class="step step-text"><div class="t">${esc(st.t)}</div>`;
-        return arrow + inner + (st.s ? `<div class="s">${esc(st.s)}</div>` : "") + "</div>";
-      })
-      .join("") +
-    "</div>"
-  );
+function pickFlowCols(len, isWide = false) {
+  if (len <= 2) return Math.max(1, len);
+  if (len === 3 || len === 6) return 3;
+  if (len === 5 || len === 10 || (isWide && len >= 5)) return 5;
+  return 4;
+}
+
+function renderFlowGrid(steps, cols, cardId = "") {
+  const subs = [];
+  const items = steps
+    .map((st, idx) => {
+      const ic = iconHTML(st);
+      const hasSub = Array.isArray(st.sub) && st.sub.length > 0;
+      if (hasSub) {
+        const subId = `sub-${esc(cardId)}-${idx}`;
+        subs.push({ id: subId, title: st.t, steps: st.sub });
+        return (
+          `<button type="button" class="step step-group" data-action="toggle-sub" data-sub-id="${subId}" aria-expanded="false" aria-controls="${subId}">` +
+          (ic ? `<div class="ic">${ic}</div>` : "") +
+          `<div class="t">${esc(st.t)} <span class="sub-caret" aria-hidden="true">▾</span></div>` +
+          (st.s ? `<div class="s">${esc(st.s)}</div>` : "") +
+          `</button>`
+        );
+      }
+      const inner = ic
+        ? `<div class="step"><div class="ic">${ic}</div><div class="t">${esc(st.t)}</div>`
+        : `<div class="step step-text"><div class="t">${esc(st.t)}</div>`;
+      return inner + (st.s ? `<div class="s">${esc(st.s)}</div>` : "") + "</div>";
+    })
+    .join("");
+  return { html: `<div class="flow" data-cols="${cols}">${items}</div>`, subs };
+}
+
+function flowHTML(flow, isWide = false, cardId = "") {
+  const cols = pickFlowCols(flow.length, isWide);
+  const { html, subs } = renderFlowGrid(flow, cols, cardId);
+  if (!subs.length) return html;
+  const subPanels = subs
+    .map((sub) => {
+      const subCols = pickFlowCols(sub.steps.length, isWide);
+      const inner = renderFlowGrid(sub.steps, subCols, `${cardId}-sub`).html;
+      return (
+        `<div class="flow-sub" id="${sub.id}" hidden>` +
+        `<div class="flow-sub-head">${esc(sub.title)}細部步驟（共 ${sub.steps.length} 步）</div>` +
+        inner +
+        `</div>`
+      );
+    })
+    .join("");
+  return `<div class="flow-wrap">${html}${subPanels}</div>`;
 }
 
 function tempHTML(t) {
@@ -229,7 +264,7 @@ export function renderCard(c, tables, isPinned = false) {
   } else if (c.id === "effective") {
     h += `<div class="card-cta"><button type="button" class="ctabtn" data-action="open-calc">開啟右下角濃度換算機</button></div>`;
   }
-  if (c.flow) h += flowHTML(c.flow);
+  if (c.flow) h += flowHTML(c.flow, Boolean(c.wide), c.id);
   if (c.temp) h += tempHTML(c.temp);
   if (c.ratio) h += ratioHTML(c.ratio);
   if (c.tierbar) h += tierBarHTML(tables.tiers);
