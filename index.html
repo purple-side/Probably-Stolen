@@ -41,9 +41,9 @@
       </div>
     </div>
     <div class="legend" aria-label="色彩圖例">
-      <span><i class="lg-bad"></i>紅＝分解／中毒／違禁紅線</span>
-      <span><i class="lg-temp"></i>藍＝溫度</span>
-      <span><i class="lg-good"></i>綠＝最佳產率／收益</span>
+      <span><i class="lg-bad"></i>⚠ 紅＝分解／中毒／違禁紅線</span>
+      <span><i class="lg-temp"></i>🌡 藍＝溫度</span>
+      <span><i class="lg-good"></i>★ 綠＝最佳產率／收益</span>
       <span><i class="lg-vanilla"></i>深灰徽章＝原版</span>
       <span><i class="lg-mod"></i>紫徽章＝模組</span>
       <span>每張卡「出處」可點開原始資料</span>
@@ -66,16 +66,26 @@
       </div>
       <div class="alerts">
         <b class="t">來源矛盾 — 以此為準</b>
-        <ul>
-          <li>奧克莫吸脂合劑：<b>萃取液 1/4 滿速</b>（Wiki）；Chemistry101 寫 1/3、巴哈寫「至少一些」，多加只帶雜質。</li>
-          <li>咖啡因溫度：<b>≥50°C、建議 55°C</b>（Wiki）；巴哈《化學家開局一些心得》寫 55–79°C（80°C 以上酒精蒸發）、Chemistry101 用 65°C、影片用 80°C。55°C 已可萃取又避酒精揮發（Wiki 揮發點 78.37°C）。</li>
-          <li>巴哈《化學家開局一些心得》差異：脂肪脂合劑寫 1 ml 清約 5 ml 脂肪（玩家實測約值），Wiki 為 <b>8:1</b>，以 Wiki 為準；澱粉該篇說無法移除，Wiki（火藥更新後）為<b>炭化後細濾可去除</b>，屬版本差異、以 Wiki 現行為準；其回覆夢塵教學控溫約 50°C，貼近 Wiki 菇糊 &gt;50°C 分解邊界，建議 45°C。</li>
-          <li>巴哈手冊作者明說參數不一定準；Wiki 部分詞條施工中；遊戲內手冊只作參考。</li>
-          <li>VCE 內容依目前 GitHub main，你實際的 Mod 版本未知；MOD_GUIDE 開頭清單未含後來版本全部內容。</li>
-          <li>進階化學手冊截圖（28 頁）已逐頁核對模組配方，補上缺漏的<b>快克因</b>與<b>人造肉</b>兩卡。截圖缺第 7 頁（第 6 頁重複），勾兌成型步依 MOD_GUIDE。</li>
-          <li>手冊 vs MOD_GUIDE 矛盾：鹽礦每塊食鹽手冊約 <b>400 ml</b>、MOD_GUIDE <b>80 ml</b>；乾餾手冊 <b>&gt;130°C</b>（&gt;150°C 木炭灰化）、MOD_GUIDE <b>≥150°C</b>；核廢料固化手冊排第 7 步、MOD_GUIDE 排第 8 步。各卡已分別標註，以遊戲內實測為準。</li>
-          <li>VCE 機器盤點（對照 MOD_GUIDE 全文＋手冊 28 頁）：電解機、發酵罐、HPLC 色譜儀、冷凝器（＋蒸餾裝置）、分液漏斗、子彈復裝機，及工具氣罐、高級韌棉織物、鈚化學電池、凍存管，已全數建卡（篩「模組 × 機器・工具」）。貼標機是原版工具（改勾兌酒雙標籤，見勾兌酒卡），非 VCE 新增。GitHub 倉庫 Textures 另有同位素分離器、軟管、組裝台等貼圖，但未見於 MOD_GUIDE 與手冊，疑為開發中／卡特爾擴展內容，未收錄。</li>
-        </ul>
+        <div class="table-wrap">
+          <table class="mini conflict-table">
+            <tr><th>爭議項目</th><th>本站採用標準</th><th>他站／舊版說法</th><th>實戰風險</th></tr>
+            <tr><td><b>奧克莫吸脂合劑</b></td><td>萃取液 <b>1/4</b> 滿速（Wiki）</td><td>Chemistry101 寫 1/3、巴哈「至少一些」</td><td>多加只會帶入額外雜質</td></tr>
+            <tr><td><b>咖啡因萃取溫度</b></td><td><b>≥50°C、建議 55°C</b>（Wiki）</td><td>巴哈 55–79°C、C101 65°C、影片 80°C</td><td>酒精 78.37°C 揮發，過高浪費溶劑</td></tr>
+            <tr><td><b>脂肪脂合劑比例</b></td><td><b>8:1</b>（Wiki）</td><td>巴哈實測約 5:1（約值）</td><td>影響除雜試劑耗量與殘留</td></tr>
+            <tr><td><b>澱粉移除方式</b></td><td><b>炭化後細濾可去除</b>（Wiki 現行）</td><td>巴哈舊文稱無法移除</td><td>版本差異，沿用舊觀念會誤判廢料</td></tr>
+            <tr><td><b>夢塵控溫</b></td><td><b>建議 45°C</b></td><td>巴哈教學控溫約 50°C</td><td>貼近菇糊 &gt;50°C 分解紅線</td></tr>
+          </table>
+        </div>
+        <div class="pending-box">
+          <b>待遊戲內實測確認清單：</b>
+          <ul>
+            <li><b>鹽礦每塊食鹽產量</b>：手冊約 <b>400 ml</b> vs MOD_GUIDE <b>80 ml</b>（打一塊確認後再估產能）。</li>
+            <li><b>乾餾溫度紅線</b>：手冊 <b>&gt;130°C</b>（<b>&gt;150°C 木炭灰化</b>）vs MOD_GUIDE <b>≥150°C</b>（請先小量測試）。</li>
+            <li><b>核廢料固化順序</b>：手冊排<b>第 7 步</b>（安瓿前）vs MOD_GUIDE 排<b>第 8 步</b>（務必先重複分離耗盡桶液）。</li>
+            <li><b>其餘缺口</b>：Ammo Printer 未確認、進階化學手冊截圖缺第 7 頁（勾兌成型依 MOD_GUIDE）、實際 VCE 版本未知。</li>
+          </ul>
+        </div>
+        <p class="alerts-foot">註：巴哈手冊作者明說參數不一定準；Wiki 部分詞條施工中；VCE 28 頁手冊已逐頁核對並補齊<b>快克因</b>、<b>人造肉</b>與全部 VCE 機器卡（貼標機屬原版工具；倉庫其餘未見於手冊的貼圖疑為開發中／卡特爾擴展，未收錄）。</p>
       </div>
       <div class="archived">
         <img class="pix" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAEQSURBVFhHxZExCsJAEEXXSyiIIIiNWNhYeRzPk0MIXsHGztbCxk6wsxMLK9vIBEY2f0bWbCZj8SD87Px5m4QQQu/PiMAbEXgjAm9E4I0IvBGBNyLwph7MJsuyS3CfKrAt1hWvx9kE7qPu8XCKElIgHnreDq3gntO+aCZwv+5aS/A8dWUJMN9EVot5BeZ0djTo1zpaCaAEL6YlBD/jrU0FWCJerKEtNxMgUgJ43lQAl12Omw8pCXOBeDFK4JyZABH/Au0L4HlTASqJv4IGncE5E4G4GJfi7TWJbAEa1ApRBN/hXJYAl2gLUAQzlGgsgDfIhXsaCcRDlvws0CVJAYIOdUlSwBkReCMCb0TgjQhceQOPw9MVKjIC1QAAAABJRU5ErkJggg==" alt="">

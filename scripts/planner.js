@@ -194,12 +194,21 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
   const steps = [];
   const warnings = [];
   const skipped = [];
-  const pushStep = (id, tag, cls, title, body, warn = "") => {
-    steps.push({ id, tag, cls, title, body, warn });
+  let curVol = 0;
+  let peakVol = 0;
+  let curTempCap = "";
+  const pushStep = (id, tag, cls, title, body, warn = "", meta = null) => {
+    if (curVol > peakVol) peakVol = curVol;
+    const volVal = meta && meta.vol != null ? meta.vol : curVol;
+    const tempVal = meta && meta.temp != null ? meta.temp : curTempCap;
+    steps.push({ id, tag, cls, title, body, warn, volAfter: volVal, tempCap: tempVal });
   };
 
   let productVol = 0;
   let containerMin = 0;
+  const impSum =
+    imp.plant + imp.fat + imp.protein + imp.starch + imp.physical +
+    imp.microbe + imp.chem + imp.heavyMetal + imp.solvent;
   let solventToEvap = imp.solvent;
   let coarseVol = imp.plant;
   let coarseReasons = [];
@@ -221,7 +230,9 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
     const alcWater = alcPour - alcNeed;
     const genPlant = paste * 0.5;
     productVol = paste * 0.5;
-    containerMin = paste + alcPour + imp.plant + imp.fat + imp.protein + imp.starch + imp.physical + imp.microbe + imp.chem + imp.heavyMetal + imp.solvent;
+    containerMin = paste + alcPour + impSum;
+    curVol = containerMin;
+    curTempCap = isNightmare ? "≤50°C（菇糊／萃取液紅線）" : "≤50°C（菇糊紅線）";
     solventToEvap += alcPour; // alcohol (unconsumed) + attached water
     coarseReasons.push(`萃取生成植物質 ${fmt(genPlant)} ml`);
     coarseVol += genPlant;
@@ -247,6 +258,7 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
         ? "紅線：菇糊與萃取液 >50°C 都損失，比夢塵更怕熱，全程守 45°C。"
         : "紅線：菇糊 >50°C 分解、萃取液 >60°C 分解。萃取完成前不要先過濾，會把菇糊濾掉。"
     );
+    if (!isNightmare) curTempCap = "≤60°C（萃取液紅線）";
   } else if (recipeId === "caffeine") {
     const paste = posNum(fieldVals.main);
     const alcConc = clampPct(fieldVals.alcConc, 70);
@@ -255,7 +267,9 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
     const alcWater = alcPour - alcNeed;
     const genPlant = paste * 0.25;
     productVol = paste * 0.75;
-    containerMin = paste + alcPour + imp.plant + imp.fat + imp.protein + imp.starch + imp.physical + imp.microbe + imp.chem + imp.heavyMetal + imp.solvent;
+    containerMin = paste + alcPour + impSum;
+    curVol = containerMin;
+    curTempCap = "≤78°C（避酒精揮發）";
     solventToEvap += alcPour;
     coarseReasons.push(`萃取生成植物質 ${fmt(genPlant)} ml`);
     coarseVol += genPlant;
@@ -276,6 +290,7 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
       `控溫 <b>≥50°C，建議 55°C</b>（酒精 78.37°C 揮發），預計產出咖啡因 <b>${fmt(productVol)} ml</b> + 植物質 <b>${fmt(genPlant)} ml</b>。`,
       "注意：部分舊影片寫 80°C、5 倍酒精與 Wiki 不符，以 Wiki（1:0.75、55°C）為準。"
     );
+    curTempCap = "耐高溫（>100°C 可快蒸）";
   } else if (recipeId === "fentanyl") {
     const prec = posNum(fieldVals.main);
     const stab = posNum(fieldVals.stabilizer);
@@ -284,7 +299,9 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
     const redPour = redNeed / (redConc / 100);
     const redOther = redPour - redNeed;
     productVol = prec;
-    containerMin = prec + stab + redPour + imp.plant + imp.fat + imp.protein + imp.starch + imp.physical + imp.microbe + imp.chem + imp.heavyMetal + imp.solvent;
+    containerMin = prec + stab + redPour + impSum;
+    curVol = prec + stab + impSum;
+    curTempCap = "常溫（去穩定劑）";
     solventToEvap += redOther;
     evapTempNote = "避免 ≥130°C（會造成芬太每秒損失 2%）。";
 
@@ -295,6 +312,7 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
       const estAcidEff = stab * 0.1;
       const estAcidPour = estAcidEff / (acidConc / 100);
       estReagentImpVol += estAcidPour - estAcidEff;
+      curVol += estAcidPour;
       pushStep(
         "stabilizer",
         "除雜",
@@ -302,6 +320,7 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
         "常溫去除穩定劑（酸／鹼少量分次）",
         `目前穩定劑 <b>${fmt(stab)} ml</b>。維持容器內酸或鹼有效量 <b>1–2 ml</b>（省試劑法：每秒去 1 ml 穩定劑只耗 0.1 ml，全程約需有效酸/鹼 <b>${fmt(estAcidEff)} ml</b> ≈ 倒入 <b>${fmt(estAcidPour)} ml</b> 的 ${fmt(acidConc)}% 溶液）。`
       );
+      curVol = Math.max(0, curVol - stab);
       pushStep(
         "stabilizer-filter",
         "粗濾",
@@ -311,6 +330,8 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
       );
     }
 
+    curVol += redPour;
+    curTempCap = "<130°C（芬太紅線）";
     pushStep(
       "prep",
       "配料",
@@ -318,6 +339,7 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
       `加入 ${fmt(redConc)}% 還原劑`,
       `有效前體（N-羥甲基鹼）<b>${fmt(prec)} ml</b> + 需要有效還原劑 <b>${fmt(redNeed)} ml</b>（1:0.75）。<br>實際倒入 <b>${fmt(redPour)} ml</b> 的 ${fmt(redConc)}% 還原劑（附帶雜液 <b>${fmt(redOther)} ml</b>）。`
     );
+    curVol = Math.max(0, curVol - redNeed);
     pushStep(
       "react",
       "反應",
@@ -340,7 +362,9 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
     const lipPour = lipNeed / (lipConc / 100);
     const genDebris = ext * 0.4;
     productVol = ext * 0.6;
-    containerMin = ext + redPour + lipPour + imp.plant + imp.fat + imp.protein + imp.starch + imp.physical + imp.microbe + imp.chem + imp.heavyMetal + imp.solvent;
+    containerMin = ext + redPour + lipPour + impSum;
+    curVol = ext + impSum;
+    curTempCap = "≤60°C（萃取液紅線）";
     solventToEvap += lipPour + (redPour - redNeed);
     coarseReasons.push(`反應生成碎屑 ${fmt(genDebris)} ml`);
     coarseVol += genDebris;
@@ -349,6 +373,7 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
     evapTempNote = "控溫 ≤55°C（超過 55°C 脂合劑揮發，蒸發時一併除去脂合劑與殘留溶劑）。";
 
     if (imp.solvent > 0) {
+      curVol = Math.max(0, curVol - imp.solvent);
       pushStep(
         "pre-evap",
         "蒸發",
@@ -359,6 +384,8 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
       solventToEvap = lipPour + (redPour - redNeed);
     }
 
+    curVol += redPour + lipPour;
+    curTempCap = "≤55°C（脂合劑揮發紅線）";
     pushStep(
       "prep",
       "配料",
@@ -369,6 +396,7 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
       `・脂合劑 <b>1/4 滿速催化</b> → 需有效量 <b>${fmt(lipNeed)} ml</b>（實際倒入 <b>${fmt(lipPour)} ml</b> 的 ${fmt(lipConc)}% 溶液，不消耗，多加只帶雜質）`,
       "重要：還原劑是最難清掉的殘留物，一開始寧可略少勿過量！"
     );
+    curVol = Math.max(0, curVol - redNeed);
     pushStep(
       "react",
       "反應",
@@ -381,7 +409,9 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
     const isCyanide = recipeId === "cyanide";
     const amt = posNum(fieldVals.main);
     productVol = amt;
-    containerMin = amt + imp.plant + imp.fat + imp.protein + imp.starch + imp.physical + imp.microbe + imp.chem + imp.heavyMetal + imp.solvent;
+    containerMin = amt + impSum;
+    curVol = containerMin;
+    curTempCap = "常溫～溫和蒸發";
     evapTempNote = "將水、酒精與脂合劑蒸至 ≤0.1 ml，避免微量溶劑稀釋純度。";
 
     pushStep(
@@ -405,7 +435,9 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
     const remC = c - usedC;
     const remS = s - usedS;
     rawRemainingAfterEvap = remN + remC + remS;
-    containerMin = n + c + s + imp.plant + imp.fat + imp.protein + imp.starch + imp.physical + imp.microbe + imp.chem + imp.heavyMetal + imp.solvent;
+    containerMin = n + c + s + impSum;
+    curVol = containerMin;
+    curTempCap = "≤150°C（木炭紅線）";
     skipReactionPurify = false;
     evapTempNote = "乾燥混合物至溶劑 ≤0.1 ml（注意 >150°C 木炭燒損）。";
 
@@ -514,6 +546,7 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
     const lipPour = lipNeed / (lipidConc / 100);
     solventToEvap += lipPour;
     containerMin += lipPour;
+    curVol += lipPour;
     coarseVol += imp.fat;
     estReagentImpVol += lipPour - lipNeed;
     reagentImpuritySources.push(`去脂肪脂合劑（${fmt(lipidConc)}%）`);
@@ -533,6 +566,7 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
     const acidPour = acidNeed / (acidConc / 100);
     solventToEvap += acidPour - acidNeed;
     containerMin += acidPour;
+    curVol += acidPour;
     coarseVol += imp.protein;
     estReagentImpVol += acidPour - acidNeed;
     reagentImpuritySources.push(`去蛋白／中和酸鹼（${fmt(acidConc)}%）`);
@@ -557,6 +591,7 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
         `粗顆粒／植物質共 ${fmt(coarseVol)} ml — 在目標容錯內，可免韌棉粗濾`
       );
     } else {
+      curVol = Math.max(0, curVol - coarseVol);
       pushStep(
         "coarse",
         "粗濾",
@@ -583,13 +618,15 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
   if (imp.starch > 0) {
     if (r.heatTolerant) {
       if (doStarchChar) {
+        curVol = Math.max(0, curVol - imp.starch * 0.5);
         pushStep(
           "imp-starch",
           "除雜",
           "purify",
           "乾燥後炭化去除澱粉／糖（≥130°C）",
           `澱粉／糖 <b>${fmt(imp.starch)} ml</b>（粒度 5，直接細濾會穿過濾材）。此成品耐高溫：先蒸乾溶劑至 ≤0.1 ml，再加熱 <b>130–150°C</b> 炭化成木炭（粒度 30），接著用細濾截留。`,
-          "紅線：>150°C 木炭會燒損；建議守在 140°C。"
+          "紅線：>150°C 木炭會燒損；建議守在 140°C。",
+          { temp: "130–150°C（炭化上限 150°C）" }
         );
       }
     } else if (productVol > 0 && usedImp > impurityBudget) {
@@ -649,6 +686,7 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
       fineTargets.push(`炭化生成的木炭（約 ${fmt(charVol)} ml）`);
     }
     const remAfter = finePasses === 1 ? fineVol * 0.0016 : fineVol * 0.0016 * 0.0016;
+    curVol = Math.max(0, curVol - (fineVol - remAfter));
     pushStep(
       "fine",
       "細濾",
@@ -675,7 +713,10 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
 
   if (doChem) {
     const needsWaterForCl = solventToEvap < 1;
-    if (needsWaterForCl) solventToEvap += 1;
+    if (needsWaterForCl) {
+      solventToEvap += 1;
+      curVol += 1;
+    }
     const clFloor = productVol > 0 ? Math.min(imp.chem, productVol * 0.007) : 0;
     const needsDeepForChem = productVol > 0 && usedImp + clFloor > impurityBudget;
     if (!needsDeepForChem) usedImp += clFloor;
@@ -698,6 +739,7 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
     warnings.push(
       `⚠ 重金屬 ${fmt(imp.heavyMetal)} ml（佔成品約 ${fmt(hmPct)}%）超過目標 ${effectiveTarget}% 容錯上限（${fmt(impurityBudget)} ml）。濾材與氯都無法去除重金屬！`
     );
+    curVol = Math.max(0, curVol - imp.heavyMetal);
     pushStep(
       "imp-heavy",
       "深度淨化",
@@ -715,6 +757,7 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
       isBioExtract && imp.microbe === 0
         ? "<br>※ 蒸發前請先掃描確認有無微生物；若有，務必先照<b>紫外線燈</b>再蒸發（轉等量水，蒸乾後才照須重複蒸發）。"
         : "";
+    curVol = productVol + usedImp;
     pushStep(
       "evap",
       "蒸發",
@@ -780,7 +823,9 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
       `壓制成型：每罐 ${r.packSize} ml`,
       `預估產出 <b>${packCount} 罐</b>` +
       (leftover > 0.01 ? `（餘料 <b>${fmt(leftover)} ml</b>）` : "") +
-      `；純度占比約 <b>${fmt(estPurity)}%</b>（成型機最低門檻 45%）。`
+      `；純度占比約 <b>${fmt(estPurity)}%</b>（成型機最低門檻 45%）。`,
+      "",
+      { vol: productVol + usedImp, temp: "常溫壓制" }
     );
   } else {
     pushStep(
@@ -792,9 +837,13 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
       (leftover > 0.01 ? `（餘液 <b>${fmt(leftover)} ml</b>）` : "") +
       (r.prices
         ? `。<br>參考總價：實驗室級 <b>${packCount * r.prices.lab}</b> / 藥用級 <b>${packCount * r.prices.med}</b> / 街頭級 <b>${packCount * r.prices.street}</b>${recipeId === "fentanyl" ? "（芬太建議控 60% 街頭級避中毒）" : ""}。`
-        : "")
+        : ""),
+      "",
+      { vol: productVol + usedImp, temp: "常溫成型" }
     );
   }
+
+  containerMin = Math.max(containerMin, peakVol);
 
   const hasAnyImpurity = IMPURITY_FIELDS.some((f) => imp[f.key] > 0);
   if (hasAnyImpurity) {
@@ -967,6 +1016,10 @@ export function initPlanner() {
           `<span class="pl-num num">${i + 1}</span>` +
           `<span class="pl-tag pl-tag-${esc(st.cls)}">${esc(st.tag)}</span>` +
           `<b class="pl-step-title">${esc(st.title)}</b>` +
+          `</span>` +
+          `<span class="pl-step-meta">` +
+          `<span class="pl-meta-chip num">容器約 ${fmt(st.volAfter)} ml</span>` +
+          (st.tempCap ? `<span class="pl-meta-chip pl-meta-temp">🌡 ${esc(st.tempCap)}</span>` : "") +
           `</span>` +
           `<span class="pl-step-text">${st.body}</span>` +
           (st.warn ? `<span class="pl-step-warn">${esc(st.warn)}</span>` : "") +

@@ -1,22 +1,19 @@
 # Current Work
 
 Last Updated: 2026-12-20
-Project Status: active（本機含 v6 試算器目標純度＋卡片流程圖 Grid 折疊改版，尚未推送至 `origin/main`）
+Project Status: active（v7 已推送至 `origin/main`）
 
 ## Current Objective
 
-完成卡片文字簡繁修正、配方底部欄位統一、流程圖 Grid 佈局與「標準除雜」折疊優化（已靜態驗證），待使用者確認並推送至 GitHub Pages。
+已將 v7（試算器每步驟即時累計體積＋安全溫度紅線、頁首來源矛盾對照表＋待實測清單、圖例雙重視覺符號）推送至 GitHub Pages，後續依遊戲內實測回饋迭代。
 
 ## Current State
 
-- **GitHub `origin/main`**：最新已推送 commit 為 `6b27286 試算器連動更新`（v5）。
-- **本機未推送變更（v6，SW `ps-chem-index-v6`，已靜態驗證）**：
-  - 本機 commit `3ebf4cc`（前次 `git push` 背景任務被取消）：`planner.js` 3 位小數精度（`0.006` 不進位）＋「目標級別（99%／90%／80%／60%）」自動容錯預算與最低必要過濾次數判斷（0／1／2 次細濾＋「✓ 自動省去」清單）。
-  - 本機工作區未提交變更：
-    - 全面修正簡體「余」→ 繁體「餘」（`data/cards.json`、`scripts/planner.js`，保留搜尋用 `aliases`）。
-    - 統一配方卡底部 `stats` 欄位結構為 3 格（`產率`／`售價`／`買家與限制`）。
-    - 重構 `.flow` 為固定欄數 CSS Grid（`data-cols="5|4|3|2"`），改用 `.step::after` 繪製箭頭並自動隱藏每行行尾箭頭，加 `word-break: keep-all` 與精簡節點標籤消除孤字換行與孤立尾行。
-    - 7 張原版藥品配方後段除雜收合為可點擊展開的「標準除雜」子流程節點（`flow-sub`，搜尋 `haystack` 同步索引子步驟），顯著縮減卡片預設高度。
+- **GitHub `origin/main`**：已推送至 v7（SW `ps-chem-index-v7`），GCM 免互動推送已驗證暢通，工作區乾淨。
+- **近期已完成並推送（v6–v7）**：
+  - 試算器升級（`scripts/planner.js`）：3 位小數精度（`0.006` 不進位）、目標純度級別（99%／90%／80%／60%）自動容錯與最低細濾次數（0／1／2 次＋「✓ 自動省去」清單）、每步驟即時顯示「容器約 X ml」與「🌡 當下安全溫度上限」。
+  - 卡片與流程圖優化（`data/cards.json`、`scripts/render.js`、`styles/main.css`）：全站繁體「餘」統一、配方底部 3 格 `stats` 對齊、固定欄數 CSS Grid＋行尾隱藏箭頭、7 張原版藥品後段「標準除雜」折疊子流程。
+  - 頁首優化（`index.html`）：色彩圖例加上 `⚠`／`🌡`／`★` 雙重符號，「來源矛盾」重構為對照表並獨立出「待遊戲內實測確認清單」。
 
 ## Completed / Verified
 

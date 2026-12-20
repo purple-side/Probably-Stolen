@@ -1,4 +1,4 @@
-const CACHE_NAME = "ps-chem-index-v6";
+const CACHE_NAME = "ps-chem-index-v7";
 const CORE_ASSETS = [
   "./",
   "./index.html",
