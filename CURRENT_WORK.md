@@ -1,19 +1,20 @@
 # Current Work
 
-Last Updated: 2026-12-19
-Project Status: active（v4 已推送至 `origin/main`；本機已完成 v5 Bug 修正與 UI/UX 優化，待使用者確認配方除雜補強後一併提交）
+Last Updated: 2026-12-20
+Project Status: active（v6 試算器目標純度與自動過濾判斷已推送至 `origin/main`）
 
 ## Current Objective
 
-本機已完成 v5 Bug 修正、UI/UX 優化，以及 13 張配方／除雜卡與試算器的「試劑自身雜質細濾＋蒸發前紫外線去微生物」補強（已靜態驗證），待使用者於遊戲內實測與瀏覽器驗收後提交推送。
+已將 v5（Bug 修正、UI/UX 優化、13 張配方除雜補強）與 v6（試算器 3 位小數精度＋目標純度級別自動過濾判斷）推送至 GitHub Pages，後續依遊戲內實測回饋迭代。
 
 ## Current State
 
-- **GitHub `origin/main`**：最新 commit 為 `84b5e3d Add floating mini calc & recipe planner`（v4，SW `ps-chem-index-v4`）。
-- **本機未提交變更（v5，已靜態驗證／尚未瀏覽器實測）**：
-  - Bug 修正與 UI/UX 優化：芬太片安全檔位 KPI、步驟勾選穩定 ID、切換配方同步重置雜質、重金屬羅非魚前後純度說明、SW 離線回退修正（`ps-chem-index-v5`）、移除 `data-fallback-svg` 死碼、表格 `.table-wrap` 水平捲動、手機吸頂列橫向滑動 chips 與保留筆數顯示、一鍵「清除篩選」、精簡清單單卡點擊展開、搜尋納入 `note`/`details`、計算機點外部關閉與輸入自動全選、試算器桌面雙欄獨立捲動／焦點還原／Tab 循環、避開右下角 FAB 遮擋。
-  - 配方與除雜補強（`data/cards.json` 13 張卡 + `scripts/planner.js`）：修正夢塵／夢魘塵／咖啡因「去蛋白／去脂 → 粗濾 → 中和 → 蒸發前紫外線去微生物 → 最後細濾清試劑物理污染」順序；奧克莫吸補上反應後必做細濾與蒸發前 UV／氯；芬太／山奈德／避孕藥／火藥與 VCE 夢魔菌毒素／TNT／核廢料／快克因補上試劑雜質與細濾／UV 提醒；`planner.js` 只要有加入非 100% 試劑（酸／鹼／脂合劑／還原劑）即自動帶出細濾步驟，生物萃取配方於蒸發前加註 UV 提醒。
-- **知識庫**：`AGENTS.md`、`ARCHITECTURE.md`、`CURRENT_WORK.md`、`IMPLEMENTATION.md` 與 `docs/` 均在本機待提交。
+- **GitHub `origin/main`**：已推送至 v6（SW `ps-chem-index-v6`），工作目錄乾淨。
+- **已完成並推送**：
+  - Bug 修正與 UI/UX 優化：芬太片安全檔位 KPI、步驟勾選穩定 ID、切換配方同步重置雜質、SW 離線回退修正、表格 `.table-wrap` 水平捲動、手機吸頂列橫向滑動 chips 與保留筆數顯示、一鍵「清除篩選」、精簡清單單卡點擊展開、搜尋納入 `note`/`details`、計算機點外部關閉與輸入自動全選、試算器桌面雙欄獨立捲動／焦點還原／Tab 循環、避開右下角 FAB 遮擋。
+  - 配方與除雜補強（`data/cards.json` 13 張卡 + `scripts/planner.js`）：修正夢塵／夢魘塵／咖啡因「去蛋白／去脂 → 粗濾 → 中和 → 蒸發前紫外線去微生物 → 最後細濾清試劑物理污染」順序；奧克莫吸補上反應後必做細濾與蒸發前 UV／氯；芬太／山奈德／避孕藥／火藥與 VCE 夢魔菌毒素／TNT／核廢料／快克因補上試劑雜質與細濾／UV 提醒。
+  - v6 試算器升級：`fmt()` 支援小數點後 3 位（`0.006` 不再進位成 `0.01`）；新增「目標級別（99%／90%／80%／60%）」選單，依雜質容錯上限自動略過不影響達標的除雜與計算最低細濾次數（0／1／2 次），並以「✓ 自動省去」清單透明呈現。
+- **知識庫**：`AGENTS.md`、`ARCHITECTURE.md`、`CURRENT_WORK.md`、`IMPLEMENTATION.md` 與 `docs/` 皆已同步提交。
 
 ## Completed / Verified
 

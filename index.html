@@ -156,6 +156,14 @@
       <label class="pl-select-wrap">配方
         <select id="planner-recipe"></select>
       </label>
+      <label class="pl-select-wrap pl-target-wrap">目標級別
+        <select id="planner-target">
+          <option value="99">實驗室級（≥99%・+135%）</option>
+          <option value="90">藥用級（≥90%・+85%）</option>
+          <option value="80">80% 檔（≥80%・+40%）</option>
+          <option value="60">街頭標準（≥60%・±0%）</option>
+        </select>
+      </label>
       <div class="pl-toolbar-btns">
         <button type="button" class="pl-btn" id="planner-sample">填入範例</button>
         <button type="button" class="pl-btn" id="planner-reset">重設</button>
@@ -176,6 +184,7 @@
       <section class="planner-output" aria-label="試算結果與步驟攻略">
         <div class="pl-summary" id="planner-summary"></div>
         <div class="pl-warnings" id="planner-warnings" hidden></div>
+        <div class="pl-skips" id="planner-skips" hidden></div>
         <h3>逐步攻略清單（可勾選進度）</h3>
         <ol class="pl-steps" id="planner-steps"></ol>
       </section>
