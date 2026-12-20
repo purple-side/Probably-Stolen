@@ -5,7 +5,7 @@
 - **名稱**：深空當鋪化學家圖文快速索引（*Probably Stolen* Chemist Index）
 - **用途**：電子遊戲《深空當鋪：可能是偷的》化學家玩家攻略靜態網站（僅供遊戲虛構數值參考，與現實無關）。
 - **部署**：GitHub Pages — `https://purple-side.github.io/Probably-Stolen/`（分支 `main` / 根目錄）。
-- **階段**：持續迭代中（最新 commit `84b5e3d`，已推送 v4 互動工具至 `origin/main`）。
+- **階段**：持續迭代中（最新 commit `840702b`，已推送 v7 至 `origin/main`）。
 
 ## Context Routing
 
