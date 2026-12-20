@@ -1,15 +1,20 @@
 # Current Work
 
 Last Updated: 2026-12-20
-Project Status: active（v7 已推送至 `origin/main`）
+Project Status: idle（v8 批次一～四已完成並推送至 `origin/main`，待瀏覽器跑 `tests/` 與遊戲內實測回饋）
 
 ## Current Objective
 
-已將 v7（試算器每步驟即時累計體積＋安全溫度紅線、頁首來源矛盾對照表＋待實測清單、圖例雙重視覺符號）推送至 GitHub Pages，後續依遊戲內實測回饋迭代。
+已完成並推送 v8（單一配方來源 `data/recipes.json`、芬太產率 P0 修正、`check_data.py` 與 `tests/index.html` 24 項自動測試、試算器可信度／來源徽章、依目標產出反算原料）。
 
 ## Current State
 
-- **GitHub `origin/main`**：已推送至 v7（SW `ps-chem-index-v7`），GCM 免互動推送已驗證暢通，工作區乾淨。
+- **GitHub `origin/main`**：準備推送 v8（SW `ps-chem-index-v8`）。
+- **本機已完成（v8 批次一～四，靜態驗證全過）**：
+  - `data/recipes.json`：集中管理 8 種原版配方之產率、配比、分裝量、單價、溫度紅線、來源與 `confidence` 狀態；修正 **P0 芬太產率 Bug**（`1:1 → 1:0.1`）。
+  - `scripts/check_data.py`：一鍵驗證 49 張卡片 ID 唯一性、89 張圖檔存在與註冊、8 種配方與 `tables.json` 單價／分裝量一致、`sw.js` `CORE_ASSETS` 與 JS 大括號平衡（實跑通過）。
+  - `tests/index.html`：零依賴 ES Modules 自動測試頁（24 項斷言，涵蓋 `computeConcentration`、`buildPlan`、`computeRequiredInputs` 與可信度警告）。
+  - 試算器 UI（`index.html`、`styles/main.css`、`scripts/planner.js`）：新增資料來源／可信度徽章（`tested`/`wiki`/`inferred`/`disputed`，估算或爭議自動警示）與「🎯 依目標產出反算原料」快速填入功能。
 - **近期已完成並推送（v6–v7）**：
   - 試算器升級（`scripts/planner.js`）：3 位小數精度（`0.006` 不進位）、目標純度級別（99%／90%／80%／60%）自動容錯與最低細濾次數（0／1／2 次＋「✓ 自動省去」清單）、每步驟即時顯示「容器約 X ml」與「🌡 當下安全溫度上限」。
   - 卡片與流程圖優化（`data/cards.json`、`scripts/render.js`、`styles/main.css`）：全站繁體「餘」統一、配方底部 3 格 `stats` 對齊、固定欄數 CSS Grid＋行尾隱藏箭頭、7 張原版藥品後段「標準除雜」折疊子流程。
@@ -41,9 +46,9 @@ Project Status: active（v7 已推送至 `origin/main`）
 
 ## Next Steps
 
-1. 於 `https://purple-side.github.io/Probably-Stolen/` 按 `Ctrl + Shift + R` 強制重整（清除舊 `v3` 快取），實測雙模式濃度換算機與 8 種配方的除雜逐步試算器（含手機寬度 `390×844`）。
-2. 視需要透過 GitHub Desktop 提交本次新增的知識庫文件（`AGENTS.md`、`ARCHITECTURE.md`、`CURRENT_WORK.md`、`IMPLEMENTATION.md`、`docs/`）。
-3. 依使用者實測回饋調整試算規則、數值細節或版面。
+1. 於線上站 `https://purple-side.github.io/Probably-Stolen/tests/` 開啟自動測試頁，確認 24 項 ES Modules 測試全綠。
+2. 於 `https://purple-side.github.io/Probably-Stolen/` 按 `Ctrl + Shift + R` 強制重整（載入 `ps-chem-index-v8`），實測芬太 0.1 產率、資料來源徽章與目標產出反算填入。
+3. 依遊戲內實測結案「待遊戲內實測確認清單」（鹽礦產量 400 vs 80 ml、乾餾 150°C 灰化紅線、核廢料固化順序），再視需求評估成本／淨利試算或 VCE 模組配方。
 
 ## Do Not Redo
 

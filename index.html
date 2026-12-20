@@ -181,6 +181,14 @@
     </div>
     <div class="planner-body">
       <section class="planner-inputs" aria-label="原料與雜質輸入">
+        <div class="pl-reverse" aria-label="依目標產出反算原料">
+          <label for="planner-target-packs">🎯 依目標產出反算原料</label>
+          <div class="pl-reverse-row">
+            <input id="planner-target-packs" type="number" inputmode="decimal" min="1" step="1" value="5" aria-label="目標產出數量">
+            <span class="pl-reverse-unit" id="planner-target-unit">瓶</span>
+            <button type="button" class="pl-btn pl-btn-accent" id="planner-apply-reverse">反算填入</button>
+          </div>
+        </div>
         <h3>原料素質</h3>
         <div class="pl-grid" id="planner-recipe-fields"></div>
         <h3>試劑濃度（用於計算除雜倒入量）</h3>
@@ -192,6 +200,7 @@
         <div class="pl-grid" id="planner-imp-fields"></div>
       </section>
       <section class="planner-output" aria-label="試算結果與步驟攻略">
+        <div class="pl-source-bar" id="planner-meta" hidden></div>
         <div class="pl-summary" id="planner-summary"></div>
         <div class="pl-warnings" id="planner-warnings" hidden></div>
         <div class="pl-skips" id="planner-skips" hidden></div>

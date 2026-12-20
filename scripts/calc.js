@@ -1,4 +1,42 @@
 /**
+ * Pure concentration math helper (exported for automated testing).
+ * mode: "forward" (need active -> pour solution) | "reverse" (pour solution -> active inside)
+ */
+export function computeConcentration(mode, rawQty, rawConc) {
+  const qty = parseFloat(rawQty);
+  const conc = parseFloat(rawConc);
+  if (mode !== "forward" && mode !== "reverse") {
+    return { valid: false, reason: "invalid_mode" };
+  }
+  if (!Number.isFinite(qty) || !(qty > 0)) {
+    return { valid: false, reason: "invalid_qty" };
+  }
+  if (!Number.isFinite(conc) || !(conc > 0) || conc > 100) {
+    return { valid: false, reason: "invalid_conc" };
+  }
+  if (mode === "forward") {
+    const solution = qty / (conc / 100);
+    return {
+      valid: true,
+      mode,
+      active: qty,
+      solution,
+      other: solution - qty,
+      activeUl: qty * 1000,
+    };
+  }
+  const active = qty * (conc / 100);
+  return {
+    valid: true,
+    mode,
+    active,
+    solution: qty,
+    other: qty - active,
+    activeUl: active * 1000,
+  };
+}
+
+/**
  * Floating mini concentration calculator (forward: need -> pour, reverse: pour -> effective).
  */
 export function initCalculator({ onOpenPlanner } = {}) {
@@ -40,10 +78,9 @@ export function initCalculator({ onOpenPlanner } = {}) {
   }
 
   function runCalc() {
-    const qty = parseFloat(cn.value);
-    const conc = parseFloat(cc.value);
     syncPresetState();
-    if (!(qty > 0) || !(conc > 0) || conc > 100) {
+    const res = computeConcentration(mode, cn.value, cc.value);
+    if (!res.valid) {
       out.textContent =
         mode === "forward"
           ? "輸入需要有效成分量與濃度（1–100%）即可換算。"
@@ -51,20 +88,16 @@ export function initCalculator({ onOpenPlanner } = {}) {
       return;
     }
 
-    if (mode === "forward") {
-      const sol = qty / (conc / 100);
-      const other = sol - qty;
+    if (res.mode === "forward") {
       out.innerHTML =
-        `實際倒入 <b class="num">${fmt(sol)} ml</b> 溶液<br>` +
-        `有效成分 <b class="num">${fmt(qty)} ml</b>（<span class="num">${fmtInt(qty * 1000)} μL</span>）` +
-        `・附帶水／其他 <b class="num">${fmt(other)} ml</b><br>` +
-        `<span class="calc-sub">容器空間至少預留 ${fmt(sol)} ml。</span>`;
+        `實際倒入 <b class="num">${fmt(res.solution)} ml</b> 溶液<br>` +
+        `有效成分 <b class="num">${fmt(res.active)} ml</b>（<span class="num">${fmtInt(res.activeUl)} μL</span>）` +
+        `・附帶水／其他 <b class="num">${fmt(res.other)} ml</b><br>` +
+        `<span class="calc-sub">容器空間至少預留 ${fmt(res.solution)} ml。</span>`;
     } else {
-      const eff = qty * (conc / 100);
-      const other = qty - eff;
       out.innerHTML =
-        `內含有效成分 <b class="num">${fmt(eff)} ml</b>（<span class="num">${fmtInt(eff * 1000)} μL</span>）<br>` +
-        `附帶水／其他 <b class="num">${fmt(other)} ml</b>（總量 <span class="num">${fmt(qty)} ml</span>）`;
+        `內含有效成分 <b class="num">${fmt(res.active)} ml</b>（<span class="num">${fmtInt(res.activeUl)} μL</span>）<br>` +
+        `附帶水／其他 <b class="num">${fmt(res.other)} ml</b>（總量 <span class="num">${fmt(res.solution)} ml</span>）`;
     }
   }
 

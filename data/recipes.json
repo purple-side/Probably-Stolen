@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-12-20",
+  "recipes": {
+    "dream-dust": {
+      "id": "dream-dust",
+      "name": "夢塵",
+      "origin": "原版",
+      "unit": "瓶",
+      "packSize": 2,
+      "prices": { "lab": 72, "med": 57, "street": 31 },
+      "heatTolerant": false,
+      "yieldRatio": 0.5,
+      "plantByproductRatio": 0.5,
+      "alcoholRatio": 5,
+      "tempLimits": {
+        "react": "40–50°C（建議 45°C）",
+        "capReact": "≤50°C（菇糊紅線）",
+        "capAfterReact": "≤60°C（萃取液紅線）",
+        "evapNote": "蒸發建議 45–55°C（萃取液 >60°C 分解）"
+      },
+      "confidence": "wiki",
+      "sources": ["Bilibili Wiki 化學配方・夢塵"],
+      "fields": [
+        { "key": "main", "label": "夢帽菇糊有效量（ml）", "def": 20, "step": "any" },
+        { "key": "alcConc", "label": "酒精濃度（%）", "def": 70, "min": 1, "max": 100, "step": "any" }
+      ],
+      "sample": {
+        "fields": { "main": 20, "alcConc": 70 },
+        "impurities": { "protein": 3, "physical": 1, "heavyMetal": 0.2, "solvent": 0 }
+      }
+    },
+    "nightmare-dust": {
+      "id": "nightmare-dust",
+      "name": "夢魘塵",
+      "origin": "原版",
+      "unit": "瓶",
+      "packSize": 4,
+      "prices": { "lab": 169, "med": 133, "street": 72 },
+      "heatTolerant": false,
+      "yieldRatio": 0.5,
+      "plantByproductRatio": 0.5,
+      "alcoholRatio": 5,
+      "tempLimits": {
+        "react": "40–50°C（建議 45°C）",
+        "capReact": "≤50°C（菇糊／萃取液紅線）",
+        "capAfterReact": "≤50°C（菇糊／萃取液紅線）",
+        "evapNote": "全程守 ≤45°C（菇糊與萃取液 >50°C 都會分解損失）"
+      },
+      "confidence": "wiki",
+      "sources": ["Bilibili Wiki 化學配方・夢魘塵"],
+      "fields": [
+        { "key": "main", "label": "夢魘帽菇糊有效量（ml）", "def": 20, "step": "any" },
+        { "key": "alcConc", "label": "酒精濃度（%）", "def": 70, "min": 1, "max": 100, "step": "any" }
+      ],
+      "sample": {
+        "fields": { "main": 20, "alcConc": 70 },
+        "impurities": { "plant": 2, "protein": 2, "physical": 0.5, "solvent": 0 }
+      }
+    },
+    "caffeine": {
+      "id": "caffeine",
+      "name": "咖啡因藥片",
+      "origin": "原版",
+      "unit": "片",
+      "packSize": 5,
+      "prices": { "lab": 24, "med": 18, "street": 10 },
+      "heatTolerant": true,
+      "yieldRatio": 0.75,
+      "plantByproductRatio": 0.25,
+      "alcoholRatio": 0.75,
+      "tempLimits": {
+        "react": "≥50°C（建議 55°C）",
+        "capReact": "≤78°C（避酒精揮發）",
+        "capAfterReact": "耐高溫（>100°C 可快蒸）",
+        "evapNote": "咖啡因不怕熱，可加熱 >100°C 快速蒸乾溶劑。"
+      },
+      "confidence": "wiki",
+      "sources": ["Bilibili Wiki 化學配方・咖啡因"],
+      "notes": "部分舊影片寫 80°C、5 倍酒精與 Wiki 不符，以 Wiki（1:0.75、55°C）為準。",
+      "fields": [
+        { "key": "main", "label": "咖啡豆糊有效量（ml）", "def": 20, "step": "any" },
+        { "key": "alcConc", "label": "酒精濃度（%）", "def": 70, "min": 1, "max": 100, "step": "any" }
+      ],
+      "sample": {
+        "fields": { "main": 20, "alcConc": 70 },
+        "impurities": { "fat": 4, "protein": 2, "starch": 1, "physical": 1, "solvent": 0 }
+      }
+    },
+    "fentanyl": {
+      "id": "fentanyl",
+      "name": "芬太片",
+      "origin": "原版",
+      "unit": "片",
+      "packSize": 0.5,
+      "prices": { "lab": 56, "med": 44, "street": 24 },
+      "heatTolerant": false,
+      "yieldRatio": 0.1,
+      "reducerRatio": 0.75,
+      "stabilizerAcidRatio": 0.1,
+      "debrisByproductRatio": 0.2,
+      "defaultTargetTier": 60,
+      "tempLimits": {
+        "react": "110–<130°C",
+        "capReact": "<130°C（芬太紅線）",
+        "evapNote": "避免 ≥130°C（會造成芬太每秒損失 2%）。"
+      },
+      "confidence": "wiki",
+      "sources": ["Bilibili Wiki 化學配方・芬太", "巴哈化學家開局心得"],
+      "notes": "1 ml 前體 → 0.1 ml 芬太；純度 ≥75% 中毒、100% 致死，預設 60% 街頭級安全檔。反應後碎屑比例 0.2 為估算值。",
+      "fields": [
+        { "key": "main", "label": "N-羥甲基鹼有效量（ml）", "def": 20, "step": "any" },
+        { "key": "stabilizer", "label": "穩定劑量（ml）", "def": 20, "step": "any" },
+        { "key": "redConc", "label": "還原劑濃度（%）", "def": 95, "min": 1, "max": 100, "step": "any" }
+      ],
+      "sample": {
+        "fields": { "main": 20, "stabilizer": 20, "redConc": 95 },
+        "impurities": { "chem": 1, "physical": 0.5, "heavyMetal": 0.1, "solvent": 0 }
+      }
+    },
+    "oxy": {
+      "id": "oxy",
+      "name": "奧克莫吸注射器",
+      "origin": "原版",
+      "unit": "支",
+      "packSize": 4,
+      "prices": { "lab": 118, "med": 92, "street": 50 },
+      "heatTolerant": false,
+      "yieldRatio": 0.6,
+      "debrisByproductRatio": 0.4,
+      "reducerRatio": 1,
+      "lipidCatalystRatio": 0.25,
+      "tempLimits": {
+        "react": "45–55°C（建議 50°C）",
+        "capPreReact": "≤60°C（萃取液紅線）",
+        "capReact": "≤55°C（脂合劑揮發紅線）",
+        "evapNote": "控溫 ≤55°C（超過 55°C 脂合劑揮發，蒸發時一併除去脂合劑與殘留溶劑）。"
+      },
+      "confidence": "wiki",
+      "sources": ["Bilibili Wiki 化學配方・奧克莫吸"],
+      "fields": [
+        { "key": "main", "label": "夢帽菇萃取液有效量（ml）", "def": 20, "step": "any" },
+        { "key": "redConc", "label": "還原劑濃度（%）", "def": 95, "min": 1, "max": 100, "step": "any" },
+        { "key": "lipConc", "label": "脂合劑濃度（%）", "def": 95, "min": 1, "max": 100, "step": "any" }
+      ],
+      "sample": {
+        "fields": { "main": 20, "redConc": 95, "lipConc": 95 },
+        "impurities": { "physical": 0.5, "chem": 0.5, "solvent": 5 }
+      }
+    },
+    "cyanide": {
+      "id": "cyanide",
+      "name": "山奈德片（溶解重封）",
+      "origin": "原版",
+      "unit": "片",
+      "packSize": 0.6,
+      "prices": { "lab": 132, "med": 104, "street": 56 },
+      "heatTolerant": false,
+      "yieldRatio": 1,
+      "tempLimits": {
+        "capReact": "常溫～溫和蒸發",
+        "evapNote": "將水、酒精與脂合劑蒸至 ≤0.1 ml，避免微量溶劑稀釋純度。"
+      },
+      "confidence": "wiki",
+      "sources": ["Bilibili Wiki 化學配方・山奈德"],
+      "fields": [
+        { "key": "main", "label": "掃描山奈德有效量（ml）", "def": 3, "step": "any" }
+      ],
+      "sample": {
+        "fields": { "main": 3 },
+        "impurities": { "starch": 0.3, "protein": 0.5, "physical": 0.2, "solvent": 2 }
+      }
+    },
+    "contraceptive": {
+      "id": "contraceptive",
+      "name": "避孕藥（溶解重封）",
+      "origin": "原版",
+      "unit": "片",
+      "packSize": 0.1,
+      "prices": { "lab": 35, "med": 28, "street": 15 },
+      "heatTolerant": false,
+      "yieldRatio": 1,
+      "tempLimits": {
+        "capReact": "常溫～溫和蒸發",
+        "evapNote": "將水、酒精與脂合劑蒸至 ≤0.1 ml，避免微量溶劑稀釋純度。"
+      },
+      "confidence": "wiki",
+      "sources": ["Bilibili Wiki 化學配方・避孕藥"],
+      "fields": [
+        { "key": "main", "label": "掃描激素有效量（ml）", "def": 1, "step": "any" }
+      ],
+      "sample": {
+        "fields": { "main": 1 },
+        "impurities": { "starch": 0.1, "protein": 0.2, "physical": 0.1, "solvent": 1 }
+      }
+    },
+    "gunpowder": {
+      "id": "gunpowder",
+      "name": "火藥",
+      "origin": "原版",
+      "unit": "罐",
+      "packSize": 50,
+      "prices": null,
+      "heatTolerant": true,
+      "minPurity": 45,
+      "stoichiometry": { "nitre": 15, "charcoal": 3, "sulfur": 2, "output": 20 },
+      "tempLimits": {
+        "capReact": "≤150°C（木炭紅線）",
+        "evapNote": "乾燥混合物至溶劑 ≤0.1 ml（注意 >150°C 木炭燒損）。"
+      },
+      "confidence": "wiki",
+      "sources": ["Bilibili Wiki 化學配方・火藥"],
+      "fields": [
+        { "key": "nitre", "label": "硝石有效量（ml）", "def": 75, "step": "any" },
+        { "key": "charcoal", "label": "木炭有效量（ml）", "def": 15, "step": "any" },
+        { "key": "sulfur", "label": "硫磺有效量（ml）", "def": 10, "step": "any" }
+      ],
+      "sample": {
+        "fields": { "nitre": 75, "charcoal": 15, "sulfur": 10 },
+        "impurities": { "starch": 5, "physical": 2, "solvent": 1 }
+      }
+    }
+  }
+}

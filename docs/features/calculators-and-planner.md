@@ -8,6 +8,11 @@
 
 ## Current Implementation Status
 
+- **v8（準備推送至 `origin/main`）**：
+  - 配方核心數值抽離至共用資料檔 `data/recipes.json`（含 `confidence` 與 `sources`），修正芬太產率 P0 Bug（由誤算 `1:1` 修正為 `1:0.1`）。
+  - 新增持久化資料驗證腳本 `scripts/check_data.py` 與零依賴瀏覽器自動測試頁 `tests/index.html`（24 項 ES Modules 斷言），並導出純函式 `computeConcentration`、`buildPlan`、`computeRequiredInputs`。
+  - 試算器新增「資料來源與可信度徽章（`tested`／`wiki`／`inferred`／`disputed`）」與「🎯 依目標產出反算原料」快速填入功能。
+  - `sw.js` 升級至 `ps-chem-index-v8` 並加入 `./data/recipes.json`。
 - **v7（已推送至 `origin/main`）**：每步驟即時標註「容器累計約 X ml」與「🌡 當下最低安全溫度上限」；支援 3 位小數精度（`0.006 ml` 不進位）、目標純度級別（99%／90%／80%／60%）自動容錯與最低細濾次數（0／1／2 次＋「✓ 自動省去」清單）、芬太片安全檔預設 60%、步驟穩定勾選 ID、切換配方自動清空雜質、桌面雙欄獨立捲動、數字框聚焦全選、Modal 焦點還原與 Tab 循環、計算機點外部關閉。
 
 ## Main Components

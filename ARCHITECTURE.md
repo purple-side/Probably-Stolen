@@ -6,7 +6,7 @@
 
 ## 2. Project Status
 
-- **版本與推送狀態**：`origin/main` 最新 commit 為 `84b5e3d`（已推送 v4：新增 `scripts/planner.js`、升級雙模式 `scripts/calc.js`、`sw.js` 為 `ps-chem-index-v4`）。
+- **版本與推送狀態**：`origin/main` 最新為 v8（`sw.js` 為 `ps-chem-index-v8`）。
 - **部署網址**：GitHub Pages `https://purple-side.github.io/Probably-Stolen/`。
 
 ## 3. Technology Stack
@@ -21,7 +21,7 @@
 
 - **作業系統**：Windows（PowerShell 5.1）。
 - **本機預覽**：Python 3.9 `python -m http.server 8765 --bind 127.0.0.1`（注意：HTTP/1.0 單連線於本機較慢，正式環境走 GitHub Pages HTTP/2 + CDN）。
-- **版本控制**：GitHub Desktop（內建 `git.exe` 位於 `%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`；系統 `PATH` 未安裝獨立 `git` 與 `node`）。
+- **版本控制**：GitHub Desktop 內建 `git.exe`（位於 `%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`；GCM 登入憑證已快取，支援非互動 `git push`；系統 `PATH` 未安裝獨立 `git` 與 `node`）。
 
 ## 5. High-Level Architecture
 
@@ -40,17 +40,21 @@ Probably Stolen/
 ├── .nojekyll                      # 停用 Jekyll，讓 GitHub Pages 直接提供靜態資源
 ├── index.html                     # 頁面骨架、5 個 UI SVG symbol、換算機與試算器容器
 ├── manifest.json                  # PWA 設定（相對路徑 start_url / scope）
-├── sw.js                          # 離線快取 Service Worker（目前 ps-chem-index-v4）
+├── sw.js                          # 離線快取 Service Worker（目前 ps-chem-index-v7）
 ├── styles/main.css                # 深淺色主題變數、卡片、精簡清單、計算機與試算器樣式
 ├── scripts/
 │   ├── app.js                     # 初始化、搜尋篩選、收藏、URL/Hash 同步、主題與快捷鍵
 │   ├── render.js                  # 卡片、流程圖、溫度尺、配比條與表格 HTML 渲染
 │   ├── icons.js                   # 89 個本地圖檔註冊表（無圖步驟回傳空字串）
-│   ├── calc.js                    # 右下角浮動濃度換算迷你計算機（正算／反算雙模式）
-│   └── planner.js                 # 8 種原版配方與 9 種雜質逐步試算器
+│   ├── calc.js                    # 右下角浮動濃度換算迷你計算機（正算／反算雙模式＋純函式導出）
+│   ├── planner.js                 # 8 種原版配方・除雜逐步試算器（含目標產出反算與可信度提示）
+│   └── check_data.py              # 一鍵靜態資料／圖檔／SW 一致性檢查腳本
 ├── data/
 │   ├── cards.json                 # 49 張攻略卡片（原版 29／模組 20）
-│   └── tables.json                # 拆包表、除雜對照、純度階梯、單價表、14 來源表與影片 ID
+│   ├── tables.json                # 拆包表、除雜對照、純度階梯、單價表、14 來源表與影片 ID
+│   └── recipes.json               # 8 種原版配方單一資料來源（產率、配比、單價、溫度、來源與可信度）
+├── tests/
+│   └── index.html                 # 零依賴瀏覽器 ES Modules 自動測試頁（calc.js + planner.js）
 ├── assets/icons/                  # 89 個本地化真實圖檔（PNG/JPG，總計約 145.8 KB）
 ├── docs/                          # 專案知識庫（INDEX、features、decisions、worklog）
 ├── AGENTS.md / ARCHITECTURE.md / CURRENT_WORK.md / IMPLEMENTATION.md
@@ -70,7 +74,7 @@ Probably Stolen/
 - **`localStorage`**：
   - `ps_chem_theme`：主題偏好（`auto` / `light` / `dark`）。
   - `ps_chem_pins`：收藏卡片 ID JSON 陣列。
-- **Cache Storage（Service Worker）**：`ps-chem-index-v4`。
+- **Cache Storage（Service Worker）**：`ps-chem-index-v7`。
 - **URL State**：`?q=...&origin=...&cat=...&fav=1&mode=compact#card-<id>`。
 
 ## 9. Authentication / Authorization

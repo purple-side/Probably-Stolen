@@ -1,4 +1,4 @@
-const CACHE_NAME = "ps-chem-index-v7";
+const CACHE_NAME = "ps-chem-index-v8";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -11,6 +11,7 @@ const CORE_ASSETS = [
   "./scripts/render.js",
   "./data/cards.json",
   "./data/tables.json",
+  "./data/recipes.json",
 ];
 
 self.addEventListener("install", (event) => {

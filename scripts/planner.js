@@ -1,6 +1,6 @@
 /**
  * Interactive Recipe & Impurity Step-by-Step Guide Generator.
- * Rules match verified Bilibili Wiki data in ./data/cards.json.
+ * Driven by ./data/recipes.json (single source of truth synced with ./data/cards.json).
  */
 
 export const SUPPORTED_PLANNER_IDS = new Set([
@@ -14,131 +14,9 @@ export const SUPPORTED_PLANNER_IDS = new Set([
   "gunpowder",
 ]);
 
-const RECIPES = {
-  "dream-dust": {
-    name: "夢塵",
-    unit: "瓶",
-    packSize: 2,
-    prices: { lab: 72, med: 57, street: 31 },
-    heatTolerant: false,
-    fields: [
-      { key: "main", label: "夢帽菇糊有效量（ml）", def: 20, step: "any" },
-      { key: "alcConc", label: "酒精濃度（%）", def: 70, min: 1, max: 100, step: "any" },
-    ],
-    sample: {
-      fields: { main: 20, alcConc: 70 },
-      impurities: { protein: 3, physical: 1, heavyMetal: 0.2, solvent: 0 },
-    },
-  },
-  "nightmare-dust": {
-    name: "夢魘塵",
-    unit: "瓶",
-    packSize: 4,
-    prices: { lab: 169, med: 133, street: 72 },
-    heatTolerant: false,
-    fields: [
-      { key: "main", label: "夢魘帽菇糊有效量（ml）", def: 20, step: "any" },
-      { key: "alcConc", label: "酒精濃度（%）", def: 70, min: 1, max: 100, step: "any" },
-    ],
-    sample: {
-      fields: { main: 20, alcConc: 70 },
-      impurities: { plant: 2, protein: 2, physical: 0.5, solvent: 0 },
-    },
-  },
-  caffeine: {
-    name: "咖啡因藥片",
-    unit: "片",
-    packSize: 5,
-    prices: { lab: 24, med: 18, street: 10 },
-    heatTolerant: true,
-    fields: [
-      { key: "main", label: "咖啡豆糊有效量（ml）", def: 20, step: "any" },
-      { key: "alcConc", label: "酒精濃度（%）", def: 70, min: 1, max: 100, step: "any" },
-    ],
-    sample: {
-      fields: { main: 20, alcConc: 70 },
-      impurities: { fat: 4, protein: 2, starch: 1, physical: 1, solvent: 0 },
-    },
-  },
-  fentanyl: {
-    name: "芬太片",
-    unit: "片",
-    packSize: 0.5,
-    prices: { lab: 56, med: 44, street: 24 },
-    heatTolerant: false,
-    fields: [
-      { key: "main", label: "N-羥甲基鹼有效量（ml）", def: 20, step: "any" },
-      { key: "stabilizer", label: "穩定劑量（ml）", def: 20, step: "any" },
-      { key: "redConc", label: "還原劑濃度（%）", def: 95, min: 1, max: 100, step: "any" },
-    ],
-    sample: {
-      fields: { main: 20, stabilizer: 20, redConc: 95 },
-      impurities: { chem: 1, physical: 0.5, heavyMetal: 0.1, solvent: 0 },
-    },
-  },
-  oxy: {
-    name: "奧克莫吸注射器",
-    unit: "支",
-    packSize: 4,
-    prices: { lab: 118, med: 92, street: 50 },
-    heatTolerant: false,
-    fields: [
-      { key: "main", label: "夢帽菇萃取液有效量（ml）", def: 20, step: "any" },
-      { key: "redConc", label: "還原劑濃度（%）", def: 95, min: 1, max: 100, step: "any" },
-      { key: "lipConc", label: "脂合劑濃度（%）", def: 95, min: 1, max: 100, step: "any" },
-    ],
-    sample: {
-      fields: { main: 20, redConc: 95, lipConc: 95 },
-      impurities: { physical: 0.5, chem: 0.5, solvent: 5 },
-    },
-  },
-  cyanide: {
-    name: "山奈德片（溶解重封）",
-    unit: "片",
-    packSize: 0.6,
-    prices: { lab: 132, med: 104, street: 56 },
-    heatTolerant: false,
-    fields: [
-      { key: "main", label: "掃描山奈德有效量（ml）", def: 3, step: "any" },
-    ],
-    sample: {
-      fields: { main: 3 },
-      impurities: { starch: 0.3, protein: 0.5, physical: 0.2, solvent: 2 },
-    },
-  },
-  contraceptive: {
-    name: "避孕藥（溶解重封）",
-    unit: "片",
-    packSize: 0.1,
-    prices: { lab: 35, med: 28, street: 15 },
-    heatTolerant: false,
-    fields: [
-      { key: "main", label: "掃描激素有效量（ml）", def: 1, step: "any" },
-    ],
-    sample: {
-      fields: { main: 1 },
-      impurities: { starch: 0.1, protein: 0.2, physical: 0.1, solvent: 1 },
-    },
-  },
-  gunpowder: {
-    name: "火藥",
-    unit: "罐",
-    packSize: 50,
-    prices: null,
-    heatTolerant: true,
-    fields: [
-      { key: "nitre", label: "硝石有效量（ml）", def: 75, step: "any" },
-      { key: "charcoal", label: "木炭有效量（ml）", def: 15, step: "any" },
-      { key: "sulfur", label: "硫磺有效量（ml）", def: 10, step: "any" },
-    ],
-    sample: {
-      fields: { nitre: 75, charcoal: 15, sulfur: 10 },
-      impurities: { starch: 5, physical: 2, solvent: 1 },
-    },
-  },
-};
+let activeRecipes = {};
 
-const IMPURITY_FIELDS = [
+export const IMPURITY_FIELDS = [
   { key: "plant", label: "植物質／碎屑／菇糊" },
   { key: "fat", label: "脂肪／油脂" },
   { key: "protein", label: "蛋白質" },
@@ -182,17 +60,71 @@ function esc(s) {
     .replace(/"/g, "&quot;");
 }
 
+const CONFIDENCE_META = {
+  tested: { label: "✓ 已實測", cls: "tested" },
+  wiki: { label: "📘 Wiki 整理", cls: "wiki" },
+  inferred: { label: "⚠ 推算值", cls: "inferred" },
+  disputed: { label: "⚠ 爭議待測", cls: "disputed" },
+};
+
+/**
+ * Pure reverse calculator: given desired finished pack count, compute required active raw material(s).
+ */
+export function computeRequiredInputs(recipeId, rawTargetPacks, recipesMap = activeRecipes) {
+  const r = recipesMap[recipeId];
+  if (!r) return { valid: false, reason: "unknown_recipe" };
+  const packs = parseFloat(rawTargetPacks);
+  if (!Number.isFinite(packs) || !(packs > 0)) {
+    return { valid: false, reason: "invalid_packs" };
+  }
+  const targetProductVol = packs * r.packSize;
+  const round3 = (v) => Math.round(v * 1000) / 1000;
+
+  if (recipeId === "gunpowder") {
+    const stoich = r.stoichiometry || { nitre: 15, charcoal: 3, sulfur: 2, output: 20 };
+    const units = targetProductVol / stoich.output;
+    return {
+      valid: true,
+      targetPacks: packs,
+      targetProductVol,
+      fields: {
+        nitre: round3(units * stoich.nitre),
+        charcoal: round3(units * stoich.charcoal),
+        sulfur: round3(units * stoich.sulfur),
+      },
+    };
+  }
+
+  const yieldRatio = r.yieldRatio > 0 ? r.yieldRatio : 1;
+  return {
+    valid: true,
+    targetPacks: packs,
+    targetProductVol,
+    fields: {
+      main: round3(targetProductVol / yieldRatio),
+    },
+  };
+}
+
 /**
  * Pure calculation engine returning summary KPIs, warnings, and ordered steps.
  */
-function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
-  const r = RECIPES[recipeId];
+export function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99, recipesMap = activeRecipes) {
+  const r = recipesMap[recipeId];
+  if (!r) {
+    throw new Error(`Unknown recipeId: ${recipeId}`);
+  }
   const acidConc = clampPct(reagentConc.acidConc, 95);
   const lipidConc = clampPct(reagentConc.lipidConc, 95);
-  const effectiveTarget = recipeId === "gunpowder" ? 45 : (TIER_NAMES[targetTier] ? targetTier : 99);
+  const effectiveTarget = recipeId === "gunpowder" ? (r.minPurity ?? 45) : (TIER_NAMES[targetTier] ? targetTier : 99);
 
   const steps = [];
   const warnings = [];
+  if (r.confidence === "disputed") {
+    warnings.push("⚠ 此配方含來源爭議數值，結果僅供參考，請留意遊戲內實測變化。");
+  } else if (r.confidence === "inferred") {
+    warnings.push("⚠ 此配方含推算數值，尚未經遊戲內完整實測確認。");
+  }
   const skipped = [];
   let curVol = 0;
   let peakVol = 0;
@@ -225,27 +157,27 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
     const isNightmare = recipeId === "nightmare-dust";
     const paste = posNum(fieldVals.main);
     const alcConc = clampPct(fieldVals.alcConc, 70);
-    const alcNeed = paste * 5;
+    const alcNeed = paste * (r.alcoholRatio ?? 5);
     const alcPour = alcNeed / (alcConc / 100);
     const alcWater = alcPour - alcNeed;
-    const genPlant = paste * 0.5;
-    productVol = paste * 0.5;
+    const genPlant = paste * (r.plantByproductRatio ?? 0.5);
+    productVol = paste * (r.yieldRatio ?? 0.5);
     containerMin = paste + alcPour + impSum;
     curVol = containerMin;
-    curTempCap = isNightmare ? "≤50°C（菇糊／萃取液紅線）" : "≤50°C（菇糊紅線）";
+    curTempCap = r.tempLimits?.capReact || (isNightmare ? "≤50°C（菇糊／萃取液紅線）" : "≤50°C（菇糊紅線）");
     solventToEvap += alcPour; // alcohol (unconsumed) + attached water
     coarseReasons.push(`萃取生成植物質 ${fmt(genPlant)} ml`);
     coarseVol += genPlant;
-    evapTempNote = isNightmare
+    evapTempNote = r.tempLimits?.evapNote || (isNightmare
       ? "全程守 ≤45°C（菇糊與萃取液 >50°C 都會分解損失）"
-      : "蒸發建議 45–55°C（萃取液 >60°C 分解）";
+      : "蒸發建議 45–55°C（萃取液 >60°C 分解）");
 
     pushStep(
       "prep",
       "配料",
       "prep",
       `準備原料並按 ${fmt(alcConc)}% 濃度倒入酒精`,
-      `有效${isNightmare ? "夢魘" : "夢"}帽菇糊 <b>${fmt(paste)} ml</b> + 需要有效酒精 <b>${fmt(alcNeed)} ml</b>（菇糊 : 酒精 = 1:5，酒精不消耗）。<br>實際倒入 <b>${fmt(alcPour)} ml</b> 的 ${fmt(alcConc)}% 酒精溶液（其中附帶水 <b>${fmt(alcWater)} ml</b> 一起進容器）。`,
+      `有效${isNightmare ? "夢魘" : "夢"}帽菇糊 <b>${fmt(paste)} ml</b> + 需要有效酒精 <b>${fmt(alcNeed)} ml</b>（菇糊 : 酒精 = 1:${r.alcoholRatio ?? 5}，酒精不消耗）。<br>實際倒入 <b>${fmt(alcPour)} ml</b> 的 ${fmt(alcConc)}% 酒精溶液（其中附帶水 <b>${fmt(alcWater)} ml</b> 一起進容器）。`,
       paste > 25 ? "提示：若容器不足，可採分批投料法——先裝 100 ml 有效酒精，每次加 25 ml 菇糊、轉化完再加下一批。" : ""
     );
     pushStep(
@@ -258,29 +190,29 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
         ? "紅線：菇糊與萃取液 >50°C 都損失，比夢塵更怕熱，全程守 45°C。"
         : "紅線：菇糊 >50°C 分解、萃取液 >60°C 分解。萃取完成前不要先過濾，會把菇糊濾掉。"
     );
-    if (!isNightmare) curTempCap = "≤60°C（萃取液紅線）";
+    if (!isNightmare) curTempCap = r.tempLimits?.capAfterReact || "≤60°C（萃取液紅線）";
   } else if (recipeId === "caffeine") {
     const paste = posNum(fieldVals.main);
     const alcConc = clampPct(fieldVals.alcConc, 70);
-    const alcNeed = paste * 0.75;
+    const alcNeed = paste * (r.alcoholRatio ?? 0.75);
     const alcPour = alcNeed / (alcConc / 100);
     const alcWater = alcPour - alcNeed;
-    const genPlant = paste * 0.25;
-    productVol = paste * 0.75;
+    const genPlant = paste * (r.plantByproductRatio ?? 0.25);
+    productVol = paste * (r.yieldRatio ?? 0.75);
     containerMin = paste + alcPour + impSum;
     curVol = containerMin;
-    curTempCap = "≤78°C（避酒精揮發）";
+    curTempCap = r.tempLimits?.capReact || "≤78°C（避酒精揮發）";
     solventToEvap += alcPour;
     coarseReasons.push(`萃取生成植物質 ${fmt(genPlant)} ml`);
     coarseVol += genPlant;
-    evapTempNote = "咖啡因不怕熱，可加熱 >100°C 快速蒸乾溶劑。";
+    evapTempNote = r.tempLimits?.evapNote || "咖啡因不怕熱，可加熱 >100°C 快速蒸乾溶劑。";
 
     pushStep(
       "prep",
       "配料",
       "prep",
       `準備咖啡豆糊並倒入 ${fmt(alcConc)}% 酒精`,
-      `有效咖啡豆糊 <b>${fmt(paste)} ml</b> + 需要有效酒精 <b>${fmt(alcNeed)} ml</b>（豆糊 : 酒精 = 1:0.75）。<br>實際倒入 <b>${fmt(alcPour)} ml</b> 的 ${fmt(alcConc)}% 酒精溶液（附帶水 <b>${fmt(alcWater)} ml</b>）。`
+      `有效咖啡豆糊 <b>${fmt(paste)} ml</b> + 需要有效酒精 <b>${fmt(alcNeed)} ml</b>（豆糊 : 酒精 = 1:${r.alcoholRatio ?? 0.75}）。<br>實際倒入 <b>${fmt(alcPour)} ml</b> 的 ${fmt(alcConc)}% 酒精溶液（附帶水 <b>${fmt(alcWater)} ml</b>）。`
     );
     pushStep(
       "react",
@@ -290,26 +222,28 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
       `控溫 <b>≥50°C，建議 55°C</b>（酒精 78.37°C 揮發），預計產出咖啡因 <b>${fmt(productVol)} ml</b> + 植物質 <b>${fmt(genPlant)} ml</b>。`,
       "注意：部分舊影片寫 80°C、5 倍酒精與 Wiki 不符，以 Wiki（1:0.75、55°C）為準。"
     );
-    curTempCap = "耐高溫（>100°C 可快蒸）";
+    curTempCap = r.tempLimits?.capAfterReact || "耐高溫（>100°C 可快蒸）";
   } else if (recipeId === "fentanyl") {
     const prec = posNum(fieldVals.main);
     const stab = posNum(fieldVals.stabilizer);
     const redConc = clampPct(fieldVals.redConc, 95);
-    const redNeed = prec * 0.75;
+    const redNeed = prec * (r.reducerRatio ?? 0.75);
     const redPour = redNeed / (redConc / 100);
     const redOther = redPour - redNeed;
-    productVol = prec;
+    const yieldRatio = r.yieldRatio ?? 0.1;
+    const genDebris = prec * (r.debrisByproductRatio ?? 0.2);
+    productVol = prec * yieldRatio;
     containerMin = prec + stab + redPour + impSum;
     curVol = prec + stab + impSum;
     curTempCap = "常溫（去穩定劑）";
     solventToEvap += redOther;
-    evapTempNote = "避免 ≥130°C（會造成芬太每秒損失 2%）。";
+    evapTempNote = r.tempLimits?.evapNote || "避免 ≥130°C（會造成芬太每秒損失 2%）。";
 
     warnings.push("⚠ 芬太中毒紅線：純度 ≥75% 中毒、100% 致死；60%（街頭級）為不中毒最高收入檔。");
 
     if (stab > 0) {
       reagentImpuritySources.push(`酸／鹼（${fmt(acidConc)}%）`);
-      const estAcidEff = stab * 0.1;
+      const estAcidEff = stab * (r.stabilizerAcidRatio ?? 0.1);
       const estAcidPour = estAcidEff / (acidConc / 100);
       estReagentImpVol += estAcidPour - estAcidEff;
       curVol += estAcidPour;
@@ -331,46 +265,46 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
     }
 
     curVol += redPour;
-    curTempCap = "<130°C（芬太紅線）";
+    curTempCap = r.tempLimits?.capReact || "<130°C（芬太紅線）";
     pushStep(
       "prep",
       "配料",
       "prep",
       `加入 ${fmt(redConc)}% 還原劑`,
-      `有效前體（N-羥甲基鹼）<b>${fmt(prec)} ml</b> + 需要有效還原劑 <b>${fmt(redNeed)} ml</b>（1:0.75）。<br>實際倒入 <b>${fmt(redPour)} ml</b> 的 ${fmt(redConc)}% 還原劑（附帶雜液 <b>${fmt(redOther)} ml</b>）。`
+      `有效前體（N-羥甲基鹼）<b>${fmt(prec)} ml</b> + 需要有效還原劑 <b>${fmt(redNeed)} ml</b>（1:${r.reducerRatio ?? 0.75}）。<br>實際倒入 <b>${fmt(redPour)} ml</b> 的 ${fmt(redConc)}% 還原劑（附帶雜液 <b>${fmt(redOther)} ml</b>）。`
     );
-    curVol = Math.max(0, curVol - redNeed);
+    curVol = Math.max(0, curVol - prec - redNeed + productVol + genDebris);
     pushStep(
       "react",
       "反應",
       "react",
       "110–<130°C 高溫合成芬太",
-      `加熱至 <b>110–&lt;130°C</b> 反應完成。預計生成約 <b>${fmt(productVol)} ml</b> 芬太（反應後體積大幅縮小，請先清重金屬）。`,
+      `加熱至 <b>110–&lt;130°C</b> 反應完成（1 ml 前體 → ${yieldRatio} ml 芬太）。預計生成約 <b>${fmt(productVol)} ml</b> 芬太（反應後體積大幅縮小，少量重金屬就會顯著拉低純度）。`,
       "紅線：≥130°C 停止生成，且已有芬太每秒僅保留 98%。"
     );
-    coarseVol += prec * 0.2;
-    coarseReasons.push("反應後生成的碎屑");
+    coarseVol += genDebris;
+    coarseReasons.push(`反應後生成的碎屑（估算 ${fmt(genDebris)} ml）`);
     estReagentImpVol += redOther;
     reagentImpuritySources.push(`還原劑（${fmt(redConc)}%）`);
   } else if (recipeId === "oxy") {
     const ext = posNum(fieldVals.main);
     const redConc = clampPct(fieldVals.redConc, 95);
     const lipConc = clampPct(fieldVals.lipConc, 95);
-    const redNeed = ext * 1;
+    const redNeed = ext * (r.reducerRatio ?? 1);
     const redPour = redNeed / (redConc / 100);
-    const lipNeed = ext * 0.25;
+    const lipNeed = ext * (r.lipidCatalystRatio ?? 0.25);
     const lipPour = lipNeed / (lipConc / 100);
-    const genDebris = ext * 0.4;
-    productVol = ext * 0.6;
+    const genDebris = ext * (r.debrisByproductRatio ?? 0.4);
+    productVol = ext * (r.yieldRatio ?? 0.6);
     containerMin = ext + redPour + lipPour + impSum;
     curVol = ext + impSum;
-    curTempCap = "≤60°C（萃取液紅線）";
+    curTempCap = r.tempLimits?.capPreReact || "≤60°C（萃取液紅線）";
     solventToEvap += lipPour + (redPour - redNeed);
     coarseReasons.push(`反應生成碎屑 ${fmt(genDebris)} ml`);
     coarseVol += genDebris;
     estReagentImpVol += (redPour - redNeed) + (lipPour - lipNeed);
     reagentImpuritySources.push(`還原劑（${fmt(redConc)}%）`, `脂合劑（${fmt(lipConc)}%）`);
-    evapTempNote = "控溫 ≤55°C（超過 55°C 脂合劑揮發，蒸發時一併除去脂合劑與殘留溶劑）。";
+    evapTempNote = r.tempLimits?.evapNote || "控溫 ≤55°C（超過 55°C 脂合劑揮發，蒸發時一併除去脂合劑與殘留溶劑）。";
 
     if (imp.solvent > 0) {
       curVol = Math.max(0, curVol - imp.solvent);
@@ -385,14 +319,14 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
     }
 
     curVol += redPour + lipPour;
-    curTempCap = "≤55°C（脂合劑揮發紅線）";
+    curTempCap = r.tempLimits?.capReact || "≤55°C（脂合劑揮發紅線）";
     pushStep(
       "prep",
       "配料",
       "prep",
       "加入還原劑與催化用脂合劑",
       `有效夢帽菇萃取液 <b>${fmt(ext)} ml</b>：<br>` +
-      `・還原劑 <b>1:1</b> → 需有效量 <b>${fmt(redNeed)} ml</b>（實際倒入 <b>${fmt(redPour)} ml</b> 的 ${fmt(redConc)}% 溶液）<br>` +
+      `・還原劑 <b>1:${r.reducerRatio ?? 1}</b> → 需有效量 <b>${fmt(redNeed)} ml</b>（實際倒入 <b>${fmt(redPour)} ml</b> 的 ${fmt(redConc)}% 溶液）<br>` +
       `・脂合劑 <b>1/4 滿速催化</b> → 需有效量 <b>${fmt(lipNeed)} ml</b>（實際倒入 <b>${fmt(lipPour)} ml</b> 的 ${fmt(lipConc)}% 溶液，不消耗，多加只帶雜質）`,
       "重要：還原劑是最難清掉的殘留物，一開始寧可略少勿過量！"
     );
@@ -408,11 +342,11 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
   } else if (recipeId === "cyanide" || recipeId === "contraceptive") {
     const isCyanide = recipeId === "cyanide";
     const amt = posNum(fieldVals.main);
-    productVol = amt;
+    productVol = amt * (r.yieldRatio ?? 1);
     containerMin = amt + impSum;
     curVol = containerMin;
-    curTempCap = "常溫～溫和蒸發";
-    evapTempNote = "將水、酒精與脂合劑蒸至 ≤0.1 ml，避免微量溶劑稀釋純度。";
+    curTempCap = r.tempLimits?.capReact || "常溫～溫和蒸發";
+    evapTempNote = r.tempLimits?.evapNote || "將水、酒精與脂合劑蒸至 ≤0.1 ml，避免微量溶劑稀釋純度。";
 
     pushStep(
       "prep",
@@ -423,34 +357,35 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
       isCyanide ? "" : "避孕藥單片僅 0.1 ml，微升取整與殘留溶劑對純度影響極大。"
     );
   } else if (recipeId === "gunpowder") {
+    const stoich = r.stoichiometry || { nitre: 15, charcoal: 3, sulfur: 2, output: 20 };
     const n = posNum(fieldVals.nitre);
     const c = posNum(fieldVals.charcoal);
     const s = posNum(fieldVals.sulfur);
-    const units = Math.min(n / 15, c / 3, s / 2);
-    productVol = units * 20;
-    const usedN = units * 15;
-    const usedC = units * 3;
-    const usedS = units * 2;
+    const units = Math.min(n / stoich.nitre, c / stoich.charcoal, s / stoich.sulfur);
+    productVol = units * stoich.output;
+    const usedN = units * stoich.nitre;
+    const usedC = units * stoich.charcoal;
+    const usedS = units * stoich.sulfur;
     const remN = n - usedN;
     const remC = c - usedC;
     const remS = s - usedS;
     rawRemainingAfterEvap = remN + remC + remS;
     containerMin = n + c + s + impSum;
     curVol = containerMin;
-    curTempCap = "≤150°C（木炭紅線）";
+    curTempCap = r.tempLimits?.capReact || "≤150°C（木炭紅線）";
     skipReactionPurify = false;
-    evapTempNote = "乾燥混合物至溶劑 ≤0.1 ml（注意 >150°C 木炭燒損）。";
+    evapTempNote = r.tempLimits?.evapNote || "乾燥混合物至溶劑 ≤0.1 ml（注意 >150°C 木炭燒損）。";
 
     let limitName = "比例剛好";
-    if (n / 15 < c / 3 || n / 15 < s / 2) limitName = "硝石不足（限制產量）";
-    else if (c / 3 < n / 15 || c / 3 < s / 2) limitName = "木炭不足（限制產量）";
-    else if (s / 2 < n / 15 || s / 2 < c / 3) limitName = "硫磺不足（限制產量）";
+    if (n / stoich.nitre < c / stoich.charcoal || n / stoich.nitre < s / stoich.sulfur) limitName = "硝石不足（限制產量）";
+    else if (c / stoich.charcoal < n / stoich.nitre || c / stoich.charcoal < s / stoich.sulfur) limitName = "木炭不足（限制產量）";
+    else if (s / stoich.sulfur < n / stoich.nitre || s / stoich.sulfur < c / stoich.charcoal) limitName = "硫磺不足（限制產量）";
 
     pushStep(
       "prep",
       "配料",
       "prep",
-      "依 15:3:2 配比合成火藥（溫度不限）",
+      `依 ${stoich.nitre}:${stoich.charcoal}:${stoich.sulfur} 配比合成火藥（溫度不限）`,
       `硝石 <b>${fmt(n)} ml</b>・木炭 <b>${fmt(c)} ml</b>・硫磺 <b>${fmt(s)} ml</b> → <b>${limitName}</b>。<br>` +
       `消耗：硝石 ${fmt(usedN)} / 木炭 ${fmt(usedC)} / 硫磺 ${fmt(usedS)} → 生成火藥 <b>${fmt(productVol)} ml</b>。` +
       (rawRemainingAfterEvap > 0.01
@@ -868,7 +803,9 @@ function buildPlan(recipeId, fieldVals, imp, reagentConc, targetTier = 99) {
   };
 }
 
-export function initPlanner() {
+export function initPlanner(recipes = {}) {
+  activeRecipes = recipes || {};
+  const recipeIds = Object.keys(activeRecipes);
   const modal = document.getElementById("planner-modal");
   const closeBtn = document.getElementById("planner-close");
   const selectEl = document.getElementById("planner-recipe");
@@ -879,15 +816,19 @@ export function initPlanner() {
   const impFieldsEl = document.getElementById("planner-imp-fields");
   const acidConcEl = document.getElementById("planner-acid-conc");
   const lipidConcEl = document.getElementById("planner-lipid-conc");
+  const targetPacksEl = document.getElementById("planner-target-packs");
+  const targetUnitEl = document.getElementById("planner-target-unit");
+  const applyReverseBtn = document.getElementById("planner-apply-reverse");
+  const metaEl = document.getElementById("planner-meta");
   const summaryEl = document.getElementById("planner-summary");
   const warnsEl = document.getElementById("planner-warnings");
   const skipsEl = document.getElementById("planner-skips");
   const stepsEl = document.getElementById("planner-steps");
 
-  if (!modal || !selectEl || !recipeFieldsEl || !impFieldsEl || !stepsEl) return null;
+  if (!modal || !selectEl || !recipeFieldsEl || !impFieldsEl || !stepsEl || !recipeIds.length) return null;
 
   // Populate recipe dropdown
-  selectEl.innerHTML = Object.entries(RECIPES)
+  selectEl.innerHTML = Object.entries(activeRecipes)
     .map(([id, r]) => `<option value="${id}">${esc(r.name)}</option>`)
     .join("");
 
@@ -898,12 +839,26 @@ export function initPlanner() {
       `<input id="pl-imp-${f.key}" data-imp="${f.key}" type="number" inputmode="decimal" min="0" step="any" value="0"></div>`
   ).join("");
 
-  let currentId = "dream-dust";
+  let currentId = activeRecipes["dream-dust"] ? "dream-dust" : recipeIds[0];
   let targetTier = 99;
   let lastTriggerEl = null;
   const checkedSteps = new Set();
 
   function syncTargetForRecipe(id) {
+    const r = activeRecipes[id];
+    if (targetUnitEl && r) {
+      targetUnitEl.textContent = r.unit || "份";
+    }
+    if (targetPacksEl && r) {
+      const defMain = r.fields && r.fields[0] ? r.fields[0].def : 0;
+      let defPacks = 5;
+      if (id === "gunpowder") {
+        defPacks = 2;
+      } else if (defMain > 0 && r.packSize > 0) {
+        defPacks = Math.max(1, Math.floor((defMain * (r.yieldRatio ?? 1)) / r.packSize + 1e-9));
+      }
+      targetPacksEl.value = String(defPacks);
+    }
     if (!targetEl) return;
     if (id === "gunpowder") {
       targetEl.disabled = true;
@@ -911,13 +866,13 @@ export function initPlanner() {
     } else {
       targetEl.disabled = false;
       targetEl.title = "選擇目標純度級別，自動省去多餘過濾";
-      targetTier = id === "fentanyl" ? 60 : 99;
+      targetTier = r && r.defaultTargetTier ? r.defaultTargetTier : 99;
       targetEl.value = String(targetTier);
     }
   }
 
   function renderRecipeFields(values = null) {
-    const r = RECIPES[currentId];
+    const r = activeRecipes[currentId];
     recipeFieldsEl.innerHTML = r.fields
       .map((f) => {
         const val = values && values[f.key] != null ? values[f.key] : f.def;
@@ -957,6 +912,17 @@ export function initPlanner() {
   function update() {
     const { fieldVals, imp, reagentConc } = readInputs();
     const res = buildPlan(currentId, fieldVals, imp, reagentConc, targetTier);
+
+    if (metaEl) {
+      const r = res.recipe;
+      const cm = CONFIDENCE_META[r.confidence] || CONFIDENCE_META.wiki;
+      const srcTxt = Array.isArray(r.sources) && r.sources.length ? r.sources.join("・") : "未標註來源";
+      metaEl.hidden = false;
+      metaEl.innerHTML =
+        `<span class="pl-conf pl-conf-${cm.cls}">${esc(cm.label)}</span>` +
+        `<span class="pl-source-list">來源：${esc(srcTxt)}</span>` +
+        (r.notes ? `<span class="pl-source-note">備註：${esc(r.notes)}</span>` : "");
+    }
 
     const kpis = [
       ["預估成品量", `${fmt(res.productVol)} ml`],
@@ -1032,7 +998,7 @@ export function initPlanner() {
 
   function open(recipeId) {
     lastTriggerEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    if (recipeId && RECIPES[recipeId] && recipeId !== currentId) {
+    if (recipeId && activeRecipes[recipeId] && recipeId !== currentId) {
       currentId = recipeId;
       selectEl.value = currentId;
       checkedSteps.clear();
@@ -1117,9 +1083,33 @@ export function initPlanner() {
     }
   });
 
+  function applyReverseCalc() {
+    if (!targetPacksEl) return;
+    const rev = computeRequiredInputs(currentId, targetPacksEl.value, activeRecipes);
+    if (!rev.valid) return;
+    for (const [k, v] of Object.entries(rev.fields)) {
+      const input = recipeFieldsEl.querySelector(`input[data-rf="${k}"]`);
+      if (input) input.value = String(v);
+    }
+    checkedSteps.clear();
+    update();
+  }
+
+  if (applyReverseBtn) {
+    applyReverseBtn.addEventListener("click", applyReverseCalc);
+  }
+  if (targetPacksEl) {
+    targetPacksEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        applyReverseCalc();
+      }
+    });
+  }
+
   if (sampleBtn) {
     sampleBtn.addEventListener("click", () => {
-      const s = RECIPES[currentId].sample;
+      const s = activeRecipes[currentId].sample;
       checkedSteps.clear();
       renderRecipeFields(s.fields);
       setImpurities(s.impurities);

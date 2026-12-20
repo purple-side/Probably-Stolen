@@ -169,7 +169,7 @@ function registerSW() {
 
 async function init() {
   initThemeSwitcher();
-  const planner = initPlanner();
+  let planner = null;
   const calc = initCalculator({
     onOpenPlanner: () => {
       if (planner) planner.open();
@@ -178,8 +178,10 @@ async function init() {
   registerSW();
 
   const planBtn = document.getElementById("planbtn");
-  if (planBtn && planner) {
-    planBtn.addEventListener("click", () => planner.open());
+  if (planBtn) {
+    planBtn.addEventListener("click", () => {
+      if (planner) planner.open();
+    });
   }
 
   const grid = document.getElementById("grid");
@@ -197,15 +199,21 @@ async function init() {
 
   let cards;
   let tables;
+  let recipesData;
   try {
-    const [cardsRes, tablesRes] = await Promise.all([
+    const [cardsRes, tablesRes, recipesRes] = await Promise.all([
       fetch("./data/cards.json"),
       fetch("./data/tables.json"),
+      fetch("./data/recipes.json"),
     ]);
-    if (!cardsRes.ok || !tablesRes.ok) {
-      throw new Error(`HTTP ${cardsRes.status} / ${tablesRes.status}`);
+    if (!cardsRes.ok || !tablesRes.ok || !recipesRes.ok) {
+      throw new Error(`HTTP ${cardsRes.status} / ${tablesRes.status} / ${recipesRes.status}`);
     }
-    [cards, tables] = await Promise.all([cardsRes.json(), tablesRes.json()]);
+    [cards, tables, recipesData] = await Promise.all([
+      cardsRes.json(),
+      tablesRes.json(),
+      recipesRes.json(),
+    ]);
   } catch (err) {
     if (errorBox) {
       errorBox.hidden = false;
@@ -213,6 +221,8 @@ async function init() {
     }
     return;
   }
+
+  planner = initPlanner(recipesData.recipes);
 
   cards.sort((a, b) => CAT_RANK[a.cat] - CAT_RANK[b.cat]);
 

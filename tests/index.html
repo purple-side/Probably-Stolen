@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Probably Stolen — 計算器與試算器自動測試</title>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: system-ui, "Microsoft JhengHei", sans-serif;
+      background: #101418;
+      color: #e6edf3;
+      line-height: 1.5;
+    }
+    h1 { margin: 0 0 8px; font-size: 20px; }
+    .summary {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin: 12px 0 20px;
+      font-weight: 600;
+      background: #1b222c;
+      border: 1px solid #30363d;
+    }
+    .summary.pass { border-color: #2ea043; color: #3fb950; }
+    .summary.fail { border-color: #f85149; color: #ff7b72; }
+    ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+    li {
+      padding: 8px 12px;
+      border-radius: 6px;
+      background: #161b22;
+      border-left: 4px solid #30363d;
+      font-size: 14px;
+    }
+    li.pass { border-left-color: #2ea043; }
+    li.fail { border-left-color: #f85149; background: #261418; }
+    .err { color: #ffa198; font-family: ui-monospace, monospace; font-size: 12px; margin-top: 4px; }
+    a { color: #58a6ff; }
+  </style>
+</head>
+<body>
+  <h1>深空當鋪化學家 — 計算器與試算器自動測試</h1>
+  <p>透過 ES Modules 直接測試 <code>scripts/calc.js</code> 與 <code>scripts/planner.js</code>（資料來自 <code>data/recipes.json</code>）。<a href="../index.html">← 返回攻略索引</a></p>
+  <div id="summary" class="summary">測試執行中…</div>
+  <ul id="results"></ul>
+
+  <script type="module">
+    import { computeConcentration } from "../scripts/calc.js";
+    import { buildPlan, computeRequiredInputs, IMPURITY_FIELDS } from "../scripts/planner.js";
+
+    const resultsEl = document.getElementById("results");
+    const summaryEl = document.getElementById("summary");
+    const tests = [];
+
+    function test(name, fn) {
+      tests.push({ name, fn });
+    }
+    function assert(cond, msg = "Assertion failed") {
+      if (!cond) throw new Error(msg);
+    }
+    function assertClose(actual, expected, eps = 1e-6, label = "") {
+      if (!Number.isFinite(actual) || Math.abs(actual - expected) > eps) {
+        throw new Error(`${label ? label + ": " : ""}expected ${expected} (±${eps}), got ${actual}`);
+      }
+    }
+    function emptyImp(overrides = {}) {
+      const m = {};
+      for (const f of IMPURITY_FIELDS) m[f.key] = 0;
+      return Object.assign(m, overrides);
+    }
+
+    async function runAll() {
+      const res = await fetch("../data/recipes.json");
+      if (!res.ok) throw new Error(`Failed to load recipes.json: HTTP ${res.status}`);
+      const { recipes } = await res.json();
+
+      // --- 1. Concentration Calculator (calc.js) ---
+      test("calc forward: 100 ml @ 70% -> 142.857143 ml solution", () => {
+        const r = computeConcentration("forward", 100, 70);
+        assert(r.valid, "should be valid");
+        assertClose(r.solution, 100 / 0.7, 1e-6, "solution");
+        assertClose(r.other, 100 / 0.7 - 100, 1e-6, "other");
+        assertClose(r.activeUl, 100000, 1e-6, "activeUl");
+      });
+
+      test("calc reverse: 250 ml @ 70% -> 175 ml active + 75 ml other", () => {
+        const r = computeConcentration("reverse", 250, 70);
+        assert(r.valid, "should be valid");
+        assertClose(r.active, 175, 1e-6, "active");
+        assertClose(r.other, 75, 1e-6, "other");
+      });
+
+      test("calc guards: 0 / negative / >100% / NaN rejected safely", () => {
+        assert(!computeConcentration("forward", 0, 70).valid, "qty=0");
+        assert(!computeConcentration("forward", -10, 70).valid, "qty<0");
+        assert(!computeConcentration("forward", 50, 0).valid, "conc=0");
+        assert(!computeConcentration("forward", 50, -5).valid, "conc<0");
+        assert(!computeConcentration("forward", 50, 101).valid, "conc>100");
+        assert(!computeConcentration("reverse", "abc", 70).valid, "NaN qty");
+        assert(!computeConcentration("unknown", 50, 70).valid, "bad mode");
+      });
+
+      // --- 2. Fentanyl P0 Regression Test ---
+      test("planner fentanyl: 20 ml precursor -> 2 ml product (0.1 yield), 4 tabs, 60% price=96", () => {
+        const p = buildPlan(
+          "fentanyl",
+          { main: 20, stabilizer: 20, redConc: 95 },
+          emptyImp(),
+          { acidConc: 95, lipidConc: 95 },
+          60,
+          recipes
+        );
+        assertClose(p.productVol, 2, 1e-9, "productVol");
+        assert(p.packCount === 4, `expected 4 tabs, got ${p.packCount}`);
+        assertClose(p.leftover, 0, 1e-9, "leftover");
+        assert(p.estPrice === 96, `expected street price 96, got ${p.estPrice}`);
+        assert(
+          p.warnings.some((w) => w.includes("≥75%")),
+          "must include toxicity baseline warning"
+        );
+      });
+
+      test("planner fentanyl: selecting >=90% target adds toxicity target warning", () => {
+        const p = buildPlan(
+          "fentanyl",
+          { main: 20, stabilizer: 0, redConc: 95 },
+          emptyImp(),
+          { acidConc: 95, lipidConc: 95 },
+          99,
+          recipes
+        );
+        assert(
+          p.warnings.some((w) => w.includes("你選擇了 ≥99%")),
+          "should warn when user picks >=75% target"
+        );
+      });
+
+      // --- 3. Exact Yields & Core Mechanics for Other 7 Recipes ---
+      test("planner dream-dust: 20 ml paste @ 70% alc -> 10 ml product, 5 bottles, lab=360", () => {
+        const p = buildPlan(
+          "dream-dust",
+          { main: 20, alcConc: 70 },
+          emptyImp(),
+          { acidConc: 95, lipidConc: 95 },
+          99,
+          recipes
+        );
+        assertClose(p.productVol, 10, 1e-9, "productVol");
+        assert(p.packCount === 5, `expected 5 bottles, got ${p.packCount}`);
+        assert(p.estPrice === 360, `expected lab price 360, got ${p.estPrice}`);
+      });
+
+      test("planner caffeine: 20 ml paste -> 15 ml product (0.75 yield), 3 tabs", () => {
+        const p = buildPlan(
+          "caffeine",
+          { main: 20, alcConc: 70 },
+          emptyImp(),
+          { acidConc: 95, lipidConc: 95 },
+          99,
+          recipes
+        );
+        assertClose(p.productVol, 15, 1e-9, "productVol");
+        assert(p.packCount === 3, `expected 3 tabs, got ${p.packCount}`);
+      });
+
+      test("planner oxy: 20 ml extract + 5 ml solvent -> pre-evap step + 12 ml product, 3 syringes", () => {
+        const p = buildPlan(
+          "oxy",
+          { main: 20, redConc: 95, lipConc: 95 },
+          emptyImp({ solvent: 5 }),
+          { acidConc: 95, lipidConc: 95 },
+          99,
+          recipes
+        );
+        assertClose(p.productVol, 12, 1e-9, "productVol");
+        assert(p.packCount === 3, `expected 3 syringes, got ${p.packCount}`);
+        assert(p.steps[0].id === "pre-evap", "first step must be pre-evap when solvent > 0");
+      });
+
+      test("planner gunpowder: limiting reagent 15:3:2 & <45% purity warning", () => {
+        const pOk = buildPlan(
+          "gunpowder",
+          { nitre: 75, charcoal: 15, sulfur: 10 },
+          emptyImp(),
+          { acidConc: 95, lipidConc: 95 },
+          99,
+          recipes
+        );
+        assertClose(pOk.productVol, 100, 1e-9, "exact 100 ml gunpowder");
+        assert(pOk.packCount === 2, `expected 2 cans, got ${pOk.packCount}`);
+        assert(pOk.effectiveTarget === 45, "gunpowder target fixed to 45%");
+
+        const pLow = buildPlan(
+          "gunpowder",
+          { nitre: 200, charcoal: 3, sulfur: 2 },
+          emptyImp(),
+          { acidConc: 95, lipidConc: 95 },
+          99,
+          recipes
+        );
+        assertClose(pLow.productVol, 20, 1e-9, "limited to 20 ml");
+        assert(pLow.estPurity < 45, "excess nitre should pull purity below 45%");
+        assert(
+          pLow.warnings.some((w) => w.includes("45%")),
+          "must warn when gunpowder purity < 45%"
+        );
+      });
+
+      // --- 4. All 8 Recipes Default + Sample Smoke Tests ---
+      for (const [id, r] of Object.entries(recipes)) {
+        test(`planner smoke (${id}): sample inputs produce finite KPIs and valid steps`, () => {
+          const p = buildPlan(
+            id,
+            r.sample.fields,
+            emptyImp(r.sample.impurities),
+            { acidConc: 95, lipidConc: 95 },
+            r.defaultTargetTier || 99,
+            recipes
+          );
+          assert(Number.isFinite(p.productVol) && p.productVol > 0, "productVol > 0");
+          assert(Number.isFinite(p.containerMin) && p.containerMin >= p.productVol, "containerMin >= productVol");
+          assert(Number.isFinite(p.estPurity) && p.estPurity >= 0 && p.estPurity <= 100, "estPurity in [0,100]");
+          assert(p.steps.length >= 2, "at least 2 steps");
+        });
+      }
+
+      // --- 5. Edge Cases & Input Guards ---
+      test("planner guards: zero/negative inputs & invalid conc do not produce NaN/Infinity", () => {
+        const p = buildPlan(
+          "dream-dust",
+          { main: -10, alcConc: 0 },
+          emptyImp({ fat: -5, protein: 0 }),
+          { acidConc: -20, lipidConc: 200 },
+          99,
+          recipes
+        );
+        assertClose(p.productVol, 0, 1e-9, "negative main clamped to 0");
+        assert(p.packCount === 0, "packCount=0");
+        assert(Number.isFinite(p.containerMin), "containerMin finite");
+        assert(Number.isFinite(p.estPurity), "estPurity finite");
+      });
+
+      test("planner budget: tiny heavyMetal within 60% target gets auto-skipped", () => {
+        const p = buildPlan(
+          "dream-dust",
+          { main: 20, alcConc: 70 },
+          emptyImp({ heavyMetal: 0.1 }),
+          { acidConc: 95, lipidConc: 95 },
+          60,
+          recipes
+        );
+        assert(
+          p.skipped.some((s) => s.includes("重金屬")),
+          "0.1 ml heavyMetal in 10 ml product should be auto-skipped at 60% target"
+        );
+        assert(!p.steps.some((s) => s.id === "imp-heavy"), "no imp-heavy step needed");
+      });
+
+      test("planner guards: unknown recipeId throws explicit error", () => {
+        let threw = false;
+        try {
+          buildPlan("non-existent", {}, emptyImp(), {}, 99, recipes);
+        } catch {
+          threw = true;
+        }
+        assert(threw, "should throw on unknown recipeId");
+      });
+
+      // --- 6. Reverse Calculator (Batch 4) & Confidence Warnings (Batch 3) ---
+      test("reverse calc: dream-dust 10 bottles -> 40 ml paste; fentanyl 10 tabs -> 50 ml precursor", () => {
+        const d = computeRequiredInputs("dream-dust", 10, recipes);
+        assert(d.valid, "dream-dust valid");
+        assertClose(d.fields.main, 40, 1e-6, "dream-dust paste");
+
+        const f = computeRequiredInputs("fentanyl", 10, recipes);
+        assert(f.valid, "fentanyl valid");
+        assertClose(f.fields.main, 50, 1e-6, "fentanyl precursor");
+      });
+
+      test("reverse calc: gunpowder 3 cans (150 ml) -> 112.5 nitre, 22.5 charcoal, 15 sulfur", () => {
+        const g = computeRequiredInputs("gunpowder", 3, recipes);
+        assert(g.valid, "gunpowder valid");
+        assertClose(g.fields.nitre, 112.5, 1e-6, "nitre");
+        assertClose(g.fields.charcoal, 22.5, 1e-6, "charcoal");
+        assertClose(g.fields.sulfur, 15, 1e-6, "sulfur");
+      });
+
+      test("reverse calc guards: 0 / negative / NaN / unknown recipe rejected", () => {
+        assert(!computeRequiredInputs("dream-dust", 0, recipes).valid, "0 packs");
+        assert(!computeRequiredInputs("dream-dust", -3, recipes).valid, "negative packs");
+        assert(!computeRequiredInputs("dream-dust", "abc", recipes).valid, "NaN packs");
+        assert(!computeRequiredInputs("unknown", 5, recipes).valid, "unknown recipe");
+      });
+
+      test("planner confidence: disputed/inferred recipe automatically emits warning", () => {
+        const mockRecipes = {
+          ...recipes,
+          "dream-dust": { ...recipes["dream-dust"], confidence: "disputed" },
+        };
+        const p = buildPlan(
+          "dream-dust",
+          { main: 20, alcConc: 70 },
+          emptyImp(),
+          { acidConc: 95, lipidConc: 95 },
+          99,
+          mockRecipes
+        );
+        assert(
+          p.warnings.some((w) => w.includes("來源爭議")),
+          "disputed recipe must emit warning"
+        );
+      });
+
+      let passed = 0;
+      let failed = 0;
+      for (const t of tests) {
+        const li = document.createElement("li");
+        try {
+          t.fn();
+          passed++;
+          li.className = "pass";
+          li.textContent = `✓ ${t.name}`;
+        } catch (err) {
+          failed++;
+          li.className = "fail";
+          li.innerHTML = `✗ ${t.name}<div class="err">${err.message}</div>`;
+        }
+        resultsEl.appendChild(li);
+      }
+
+      summaryEl.className = `summary ${failed === 0 ? "pass" : "fail"}`;
+      summaryEl.textContent =
+        failed === 0
+          ? `全部通過：${passed} / ${tests.length} 項測試`
+          : `失敗 ${failed} 項 / 通過 ${passed} 項（共 ${tests.length} 項）`;
+    }
+
+    runAll().catch((err) => {
+      summaryEl.className = "summary fail";
+      summaryEl.textContent = `測試載入失敗：${err.message}`;
+    });
+  </script>
+</body>
+</html>
